@@ -949,7 +949,7 @@
      */
     const IS_GAS_NATIVE = (typeof google !== 'undefined' && google.script && google.script.run);
     // Anda juga bisa menempelkan URL Web App (/exec) langsung di dalam tanda kutip di bawah ini:
-    const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxEaUdx30py8fA0WrvwSVhnnCOPWUJW-he_4C8NX-5ofT9Z_bk_M3Wc3hXELd8Bsg93/exec";
+    const DEFAULT_GAS_URL = "";
 
     function getActiveGasUrl() {
       return (localStorage.getItem('custom_gas_webapp_url') || DEFAULT_GAS_URL || "").trim();
