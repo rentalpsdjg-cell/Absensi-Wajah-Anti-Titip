@@ -120,6 +120,37 @@
       }
       .main-content-pad { padding-bottom: 5.5rem !important; }
     }
+
+    /* Mode Kiosk Terkunci & Layar Penuh Adaptif */
+    body.kiosk-locked #admin-sidebar {
+      display: none !important;
+    }
+    body.kiosk-locked .main-content-pad {
+      padding-bottom: 1rem !important;
+    }
+    body.kiosk-locked #admin-main-content {
+      padding: 0.5rem !important;
+      max-width: 100% !important;
+    }
+    @media (min-width: 768px) {
+      body.kiosk-locked #admin-main-content {
+        padding: 1rem 1.25rem !important;
+      }
+    }
+    .kiosk-camera-frame {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 62vh;
+    }
+    @media (min-width: 1024px) {
+      .kiosk-camera-frame {
+        aspect-ratio: 16 / 10;
+        max-height: 64vh;
+      }
+    }
+    body.kiosk-locked .kiosk-camera-frame {
+      max-height: 68vh;
+    }
   </style>
 </head>
 <body>
@@ -149,6 +180,36 @@
 
     <!-- Container Notifikasi Toast -->
     <div id="toast-container"></div>
+
+    <!-- Modal PIN Buka Kunci Menu Admin -->
+    <div id="unlock-pin-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-xs z-[999999] hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 text-center">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h3 class="text-lg font-extrabold text-slate-800">Buka Kunci Menu Admin</h3>
+        <p class="text-xs text-slate-500 mt-1 mb-4">
+          Masukkan <strong>PIN / Password Admin</strong> untuk mengakses Registrasi Wajah, Rekap, dan Pengaturan.
+        </p>
+        <form onsubmit="handleUnlockKiosk(event)" class="space-y-3">
+          <input
+            type="password"
+            id="input-unlock-pin"
+            required
+            placeholder="Masukkan PIN Admin (Default: admin2026)"
+            class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center tracking-wider outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeUnlockPinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+              Batal
+            </button>
+            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+              <i class="fa-solid fa-unlock mr-1"></i> Buka Kunci
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
 
     <!-- Modal Pratinjau & Salin Laporan WhatsApp -->
     <div id="wa-report-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[999999] hidden items-center justify-center p-4">
@@ -410,12 +471,12 @@
     <div id="view-admin" class="view-section">
       <header class="glass-panel px-4 md:px-6 py-3.5 flex justify-between items-center sticky top-0 z-40 border-b border-slate-200 w-full">
         <div class="flex items-center gap-3 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center overflow-hidden shrink-0">
+          <div id="secret-admin-trigger" onclick="handleSecretAdminTap()" title="Portal Presensi" class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center overflow-hidden shrink-0 cursor-pointer select-none">
             <i id="icon-nav" class="fa-solid fa-face-viewfinder"></i>
             <img id="img-nav" src="" alt="Logo" class="hidden w-full h-full object-cover bg-white" />
           </div>
           <div class="min-w-0">
-            <h1 id="ui-nav-title" class="font-extrabold text-sm md:text-base text-slate-800 leading-tight truncate">SMKN 1 SINGKIL UTARA</h1>
+            <h1 id="ui-nav-title" onclick="handleSecretAdminTap()" class="font-extrabold text-sm md:text-base text-slate-800 leading-tight truncate cursor-pointer select-none">SMKN 1 SINGKIL UTARA</h1>
             <button type="button" onclick="openGasConfigModal()" id="ui-connection-badge" class="text-[11px] text-emerald-700 hover:underline font-semibold flex items-center gap-1.5 text-left">
               <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
               <span class="truncate">Mode Zero-Image & Anti-Titip Aktif</span>
@@ -424,7 +485,15 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-          <button type="button" onclick="openGasConfigModal()" title="Atur URL Backend Google Apps Script" class="px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <button type="button" id="btn-toggle-kiosk-lock" onclick="toggleKioskLock()" title="Kunci Kembali Menu Admin" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 text-xs font-extrabold flex items-center gap-1.5 transition shadow-2xs">
+            <i id="icon-kiosk-lock" class="fa-solid fa-lock"></i>
+            <span id="text-kiosk-lock">Kunci Kembali</span>
+          </button>
+          <button type="button" id="btn-header-fullscreen" onclick="toggleDeviceFullscreen()" title="Layar Penuh (Fullscreen)" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+            <i id="icon-fullscreen" class="fa-solid fa-expand"></i>
+            <span class="hidden lg:inline">Layar Penuh</span>
+          </button>
+          <button type="button" id="btn-header-gas" onclick="openGasConfigModal()" title="Atur URL Backend Google Apps Script" class="hidden px-3 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold flex items-center gap-1.5 transition">
             <i class="fa-solid fa-link"></i>
             <span class="hidden md:inline">Server GAS</span>
           </button>
@@ -432,7 +501,7 @@
             <span id="live-clock" class="text-sm font-extrabold text-slate-800 font-mono">00:00:00</span>
             <span id="live-date" class="text-[11px] text-slate-500">Memuat tanggal...</span>
           </div>
-          <button onclick="logout()" class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-2 transition">
+          <button id="btn-header-logout" onclick="logout()" class="hidden px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-bold flex items-center gap-2 transition">
             <i class="fa-solid fa-right-from-bracket"></i>
             <span class="hidden sm:inline">Keluar</span>
           </button>
@@ -440,7 +509,7 @@
       </header>
 
       <div class="flex flex-1 w-full">
-        <aside class="mobile-bottom-nav md:w-60 lg:w-64 md:bg-white/80 md:border-r md:border-slate-200 md:p-4 flex md:flex-col gap-1.5 shrink-0">
+        <aside id="admin-sidebar" class="mobile-bottom-nav md:w-60 lg:w-64 md:bg-white/80 md:border-r md:border-slate-200 md:p-4 flex md:flex-col gap-1.5 shrink-0">
           <button onclick="switchAdminTab('scanner')" id="tab-scanner" class="admin-tab w-full text-left px-3.5 py-3 rounded-xl font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 flex items-center gap-3 transition">
             <i class="fa-solid fa-camera text-base w-5 text-center shrink-0"></i>
             <span>Kiosk Absensi</span>
@@ -467,14 +536,14 @@
           </button>
         </aside>
 
-        <main class="flex-1 min-w-0 p-4 md:p-6 overflow-y-auto main-content-pad">
+        <main id="admin-main-content" class="flex-1 min-w-0 p-4 md:p-6 overflow-y-auto main-content-pad">
 
           <!-- TAB 1: KIOSK SCANNER -->
           <div id="admin-content-scanner" class="admin-content block">
-            <div class="glass-panel rounded-3xl p-5 md:p-6">
-              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 pb-4 border-b border-slate-200/80">
+            <div class="glass-panel rounded-3xl p-4 md:p-6">
+              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4 pb-3 border-b border-slate-200/80">
                 <div>
-                  <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
+                  <h2 class="text-lg md:text-xl font-extrabold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved text-emerald-600"></i>
                     Pemindai Wajah Anti-Titip (Liveness AI)
                   </h2>
@@ -492,10 +561,10 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-7 flex flex-col items-center">
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+                <div class="lg:col-span-8 flex flex-col items-center w-full">
                   <!-- Pemilih Mode Sesi & Perangkat Kamera -->
-                  <div class="w-full max-w-[540px] mb-3 p-2.5 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col gap-2">
+                  <div class="w-full mb-3 p-2.5 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col gap-2">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-extrabold text-slate-700 pl-1">
                         <i class="fa-solid fa-repeat text-emerald-600 mr-1"></i> Sesi Scan:
@@ -514,7 +583,7 @@
                     </div>
 
                     <!-- Pemilih Kamera -->
-                    <div class="flex items-center gap-2 pt-1.5 border-t border-slate-200/80">
+                    <div id="kiosk-camera-selector-row" class="hidden flex items-center gap-2 pt-1.5 border-t border-slate-200/80">
                       <label for="camera-device-select" class="text-[11px] font-bold text-slate-600 pl-1 shrink-0">
                         <i class="fa-solid fa-camera text-blue-600 mr-1"></i> Perangkat:
                       </label>
@@ -526,14 +595,14 @@
                       </button>
                     </div>
 
-                    <!-- Status GPS Geofencing -->
-                    <div id="kiosk-gps-bar" class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
+                    <!-- Status GPS Geofencing (Tersembunyi di Layar Kiosk agar aman) -->
+                    <div id="kiosk-gps-bar" class="hidden items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
                       <div class="flex items-center gap-1.5 pl-1 min-w-0">
                         <i id="kiosk-gps-icon" class="fa-solid fa-location-dot text-slate-400 shrink-0"></i>
-                        <span id="kiosk-gps-text" class="font-bold text-slate-600 truncate">GPS Geofencing: Nonaktif</span>
+                        <span id="kiosk-gps-text" class="font-bold text-slate-600 truncate">GPS Geofencing: Aktif di Latar Belakang</span>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
-                        <button type="button" onclick="switchAdminTab('settings')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg font-bold text-amber-800 transition">
+                        <button type="button" id="btn-kiosk-atur-gps" onclick="switchAdminTab('settings')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg font-bold text-amber-800 transition">
                           <i class="fa-solid fa-gear mr-1"></i> Atur GPS
                         </button>
                         <button type="button" onclick="refreshKioskGpsPosition(true)" class="px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg font-bold text-blue-700 transition">
@@ -544,7 +613,7 @@
                   </div>
 
                   <!-- Banner Status Pemindaian -->
-                  <div id="liveness-prompt-box" class="w-full max-w-[540px] mb-3 p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-3 shadow-md">
+                  <div id="liveness-prompt-box" class="w-full mb-3 p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-3 shadow-md">
                     <div class="flex items-center gap-3">
                       <div id="liveness-icon-box" class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-face-smile"></i>
@@ -561,8 +630,8 @@
                     </div>
                   </div>
 
-                  <!-- Frame Video -->
-                  <div class="relative w-full max-w-[540px] rounded-2xl overflow-hidden bg-slate-950 border-4 border-slate-800 shadow-xl aspect-video flex items-center justify-center">
+                  <!-- Frame Video Layar Penuh Adaptif Sesuai Device -->
+                  <div class="relative w-full kiosk-camera-frame rounded-2xl overflow-hidden bg-slate-950 border-4 border-slate-800 shadow-xl flex items-center justify-center">
                     <video id="video-kiosk" class="w-full h-full object-cover mirror-video" autoplay muted playsinline></video>
                     <canvas id="canvas-kiosk" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
                     <div id="scanner-beam" class="scanner-beam hidden"></div>
@@ -576,7 +645,7 @@
                   </div>
 
                   <!-- Banner Pintasan Jika Belum Ada Wajah Terdaftar -->
-                  <div id="no-bio-alert" class="hidden w-full max-w-[540px] mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-3">
+                  <div id="no-bio-alert" class="hidden w-full mt-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="text-xs text-amber-900">
                       <p class="font-extrabold"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Belum Ada Sampel Wajah Aktif!</p>
                       <p class="mt-0.5">Silakan daftarkan minimal 1 wajah terlebih dahulu agar mesin dapat mengenali Anda.</p>
@@ -587,14 +656,14 @@
                   </div>
 
                   <!-- Tombol Aksi Kamera: Mulai Scanner, Kamera HP (Native), Hentikan -->
-                  <div class="mt-4 flex flex-wrap sm:flex-nowrap gap-2.5 w-full max-w-[540px]">
-                    <button type="button" onclick="startKioskScanner('default')" class="flex-1 py-3 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
+                  <div class="mt-3.5 flex flex-wrap sm:flex-nowrap gap-2.5 w-full">
+                    <button type="button" onclick="startKioskScanner('default')" class="flex-1 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-play"></i> Mulai Scanner
                     </button>
-                    <button type="button" id="btn-native-phone-cam" onclick="triggerNativePhoneCamera()" class="flex-1 py-3 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
+                    <button type="button" id="btn-native-phone-cam" onclick="triggerNativePhoneCamera()" class="flex-1 py-3.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-mobile-screen-button"></i> Kamera HP
                     </button>
-                    <button type="button" onclick="stopCamera('kiosk')" class="px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
+                    <button type="button" onclick="stopCamera('kiosk')" class="px-4 py-3.5 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
                       <i class="fa-solid fa-stop"></i> Hentikan
                     </button>
                   </div>
@@ -616,14 +685,14 @@
                 </div>
 
                 <!-- Kolom Log Kehadiran Hari Ini + Tombol Salin WA -->
-                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 flex flex-col h-[430px] shadow-xs">
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 flex flex-col min-h-[380px] lg:h-full shadow-xs">
                   <div class="p-4 border-b border-slate-100 flex justify-between items-center gap-2">
                     <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 min-w-0">
                       <i class="fa-solid fa-list-check text-emerald-600 shrink-0"></i>
                       <span class="truncate">Tercatat Hari Ini (Tanpa Foto)</span>
                     </h3>
                     <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="generateAndCopyWhatsAppReport()" title="Salin Laporan Harian Rapi untuk WhatsApp" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition">
+                      <button type="button" id="btn-kiosk-salin-wa" onclick="generateAndCopyWhatsAppReport()" title="Salin Laporan Harian Rapi untuk WhatsApp" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition">
                         <i class="fa-brands fa-whatsapp text-sm"></i> Salin WA
                       </button>
                       <span id="kiosk-today-count" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">
@@ -1037,6 +1106,16 @@
                       <input type="text" id="set-nomor-id-atasan" class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-medium outline-none" />
                     </div>
                   </div>
+
+                  <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5">
+                    <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
+                      <i class="fa-solid fa-key text-amber-600"></i> PIN / Sandi Buka Kunci Admin
+                    </span>
+                    <input type="text" id="set-kiosk-pin" placeholder="admin2026" class="w-full p-2.5 bg-white border border-amber-300 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
+                    <p class="text-[11px] text-amber-800 leading-relaxed">
+                      Layar selalu terkunci pada <strong>Mode Kiosk Absensi</strong> saat dibuka. Ketuk <strong>Logo / Nama Sekolah 5 kali</strong> untuk memunculkan kotak PIN Admin ini.
+                    </p>
+                  </div>
                 </div>
               </div>
 
@@ -1172,6 +1251,10 @@
     let confirmCallback = null;
     let kioskSessionMode = 'auto';
     let lastKnownGps = null;
+    // Selalu mulai dalam keadaan terkunci pada Mode Kiosk setiap kali halaman dibuka
+    let isKioskLocked = true;
+    let secretTapCount = 0;
+    let secretTapTimer = null;
 
     const cooldownMap = {};
     const livenessTracker = {};
@@ -1304,8 +1387,322 @@
     }
 
     // =========================================================
-    // HELPER TANGGAL & JAM
+    // KUNCI MODE KIOSK OTOMATIS SAAT DIBUKA & PINTU RAHASIA ADMIN
     // =========================================================
+    function applyKioskLockUI() {
+      const btnLock = document.getElementById('btn-toggle-kiosk-lock');
+      const btnGas = document.getElementById('btn-header-gas');
+      const btnLogout = document.getElementById('btn-header-logout');
+      const btnAturGps = document.getElementById('btn-kiosk-atur-gps');
+      const camSelectorRow = document.getElementById('kiosk-camera-selector-row');
+      const gpsBar = document.getElementById('kiosk-gps-bar');
+      const btnSalinWa = document.getElementById('btn-kiosk-salin-wa');
+      const connBadge = document.getElementById('ui-connection-badge');
+
+      if (isKioskLocked) {
+        document.body.classList.add('kiosk-locked');
+        if (btnLock) btnLock.classList.add('hidden');
+        if (btnGas) btnGas.classList.add('hidden');
+        if (btnLogout) btnLogout.classList.add('hidden');
+        if (btnAturGps) btnAturGps.classList.add('hidden');
+        if (camSelectorRow) camSelectorRow.classList.add('hidden');
+        if (gpsBar) {
+          gpsBar.classList.add('hidden');
+          gpsBar.classList.remove('flex');
+        }
+        if (btnSalinWa) btnSalinWa.classList.add('hidden');
+        if (connBadge) connBadge.style.pointerEvents = 'none';
+      } else {
+        document.body.classList.remove('kiosk-locked');
+        if (btnLock) {
+          btnLock.classList.remove('hidden');
+          btnLock.classList.add('flex');
+        }
+        if (btnGas) btnGas.classList.remove('hidden');
+        if (btnLogout) btnLogout.classList.remove('hidden');
+        if (btnAturGps) btnAturGps.classList.remove('hidden');
+        if (camSelectorRow) camSelectorRow.classList.remove('hidden');
+        if (gpsBar) {
+          gpsBar.classList.remove('hidden');
+          gpsBar.classList.add('flex');
+        }
+        if (btnSalinWa) btnSalinWa.classList.remove('hidden');
+        if (connBadge) connBadge.style.pointerEvents = 'auto';
+      }
+    }
+
+    // Ketuk Logo atau Nama Sekolah 5x untuk membuka prompt PIN Admin
+    function handleSecretAdminTap() {
+      if (!isKioskLocked) return;
+      secretTapCount += 1;
+      clearTimeout(secretTapTimer);
+      secretTapTimer = setTimeout(() => {
+        secretTapCount = 0;
+      }, 2000);
+
+      if (secretTapCount >= 5) {
+        secretTapCount = 0;
+        openUnlockPinModal();
+      }
+    }
+
+    // Pintasan keyboard Ctrl + Shift + A untuk membuka prompt PIN Admin di PC/Laptop
+    document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
+        e.preventDefault();
+        if (isKioskLocked) {
+          openUnlockPinModal();
+        } else {
+          toggleKioskLock();
+        }
+      }
+    });
+
+    function openUnlockPinModal() {
+      const modal = document.getElementById('unlock-pin-modal');
+      const input = document.getElementById('input-unlock-pin');
+      if (input) input.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input && input.focus(), 100);
+      }
+    }
+
+    function toggleKioskLock() {
+      if (!isKioskLocked) {
+        isKioskLocked = true;
+        localStorage.setItem('app_kiosk_locked', 'true');
+        switchAdminTab('scanner');
+        applyKioskLockUI();
+        enterDeviceFullscreen();
+        showToast("Mode Kiosk dikunci! Semua menu & info lokasi disembunyikan.", "success");
+      } else {
+        openUnlockPinModal();
+      }
+    }
+
+    function closeUnlockPinModal() {
+      const modal = document.getElementById('unlock-pin-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function handleUnlockKiosk(e) {
+      e.preventDefault();
+      const inputVal = (document.getElementById('input-unlock-pin').value || '').trim();
+      const validPin = (localStorage.getItem('app_kiosk_pin') || dummyAdmin.pass || 'admin2026').trim();
+
+      if (inputVal === validPin || inputVal === dummyAdmin.pass) {
+        isKioskLocked = false;
+        localStorage.setItem('app_kiosk_locked', 'false');
+        closeUnlockPinModal();
+        applyKioskLockUI();
+        showToast("Menu Admin dibuka! Klik 'Kunci Kembali' setelah selesai.", "success");
+      } else {
+        showToast("PIN Admin salah! Layar tetap terkunci.", "error");
+      }
+    }
+
+    function applySettingsToUI() {
+      const getVal = (k, def) => localStorage.getItem(k) || def;
+      const nama = getVal('app_nama_lembaga', 'SMK NEGERI 1 SINGKIL UTARA');
+      const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
+      const logo = getVal('app_logo_url', '');
+      const alamat = getVal('app_alamat', 'Jl. Singkil - Subulussalam, Kec. Singkil Utara, Kab. Aceh Singkil');
+      const tempatTtd = getVal('app_tempat_ttd', 'Aceh Singkil');
+      const jAtasan = getVal('app_jenis_atasan', 'Kepala Sekolah');
+      const nAtasan = getVal('app_nama_atasan', 'Sakinah, S.Pt');
+      const idTAtasan = getVal('app_jenis_id_atasan', 'NIP');
+      const idNAtasan = getVal('app_nomor_id_atasan', '19800528 200604 2 004');
+      const jamMasuk = getVal('app_jam_masuk', '07:30');
+      const jamPulang = getVal('app_jam_pulang', '14:00');
+      const kioskPin = getVal('app_kiosk_pin', 'admin2026');
+      const rawGpsEnabled = String(getVal('app_gps_enabled', 'false')).toLowerCase();
+      const gpsEnabled = rawGpsEnabled === 'true' || rawGpsEnabled === '1';
+      const gpsLat = getVal('app_gps_lat', '2.336400');
+      const gpsLng = getVal('app_gps_lng', '97.812500');
+      const gpsRadius = getVal('app_gps_radius', '100');
+
+      document.getElementById('ui-nama-lembaga').textContent = nama;
+      document.getElementById('ui-nav-title').textContent = nama;
+      document.getElementById('ui-profil-lembaga').textContent = profil;
+      document.getElementById('ui-landing-jam-masuk').textContent = jamMasuk + ' WIB';
+      document.getElementById('ui-landing-jam-pulang').textContent = jamPulang + ' WIB';
+      document.getElementById('badge-jam-masuk').textContent = jamMasuk;
+      document.getElementById('badge-jam-pulang').textContent = jamPulang;
+
+      document.getElementById('set-nama').value = nama;
+      document.getElementById('set-profil').value = profil;
+      document.getElementById('set-logo').value = logo;
+      document.getElementById('set-alamat').value = alamat;
+      document.getElementById('set-tempat-ttd').value = tempatTtd;
+      document.getElementById('set-jenis-atasan').value = jAtasan;
+      document.getElementById('set-nama-atasan').value = nAtasan;
+      document.getElementById('set-jenis-id-atasan').value = idTAtasan;
+      document.getElementById('set-nomor-id-atasan').value = idNAtasan;
+      document.getElementById('set-jam-masuk').value = jamMasuk;
+      document.getElementById('set-jam-pulang').value = jamPulang;
+      const elKioskPin = document.getElementById('set-kiosk-pin');
+      if (elKioskPin) elKioskPin.value = kioskPin;
+
+      const elGpsEn = document.getElementById('set-gps-enabled');
+      if (elGpsEn) elGpsEn.checked = gpsEnabled;
+      const elGpsLat = document.getElementById('set-gps-lat');
+      if (elGpsLat) elGpsLat.value = gpsLat;
+      const elGpsLng = document.getElementById('set-gps-lng');
+      if (elGpsLng) elGpsLng.value = gpsLng;
+      const elGpsRad = document.getElementById('set-gps-radius');
+      if (elGpsRad) elGpsRad.value = gpsRadius;
+
+      updateKioskGpsStatusUI();
+
+      ['landing', 'login', 'nav'].forEach(prefix => {
+        const img = document.getElementById(`img-${prefix}`);
+        const icon = document.getElementById(`icon-${prefix}`);
+        if (logo && logo.trim() !== '') {
+          img.src = logo;
+          img.classList.remove('hidden');
+          if (icon) icon.style.display = 'none';
+        } else {
+          img.classList.add('hidden');
+          if (icon) icon.style.display = '';
+        }
+      });
+    }
+
+    async function saveSettings() {
+      const nama = document.getElementById('set-nama').value.trim();
+      if (!nama) return showToast("Nama lembaga wajib diisi.", "error");
+
+      const settingsData = {
+        app_nama_lembaga: nama,
+        app_profil_singkat: document.getElementById('set-profil').value.trim(),
+        app_logo_url: document.getElementById('set-logo').value.trim(),
+        app_alamat: document.getElementById('set-alamat').value.trim(),
+        app_tempat_ttd: document.getElementById('set-tempat-ttd').value.trim(),
+        app_jenis_atasan: document.getElementById('set-jenis-atasan').value.trim(),
+        app_nama_atasan: document.getElementById('set-nama-atasan').value.trim(),
+        app_jenis_id_atasan: document.getElementById('set-jenis-id-atasan').value.trim(),
+        app_nomor_id_atasan: document.getElementById('set-nomor-id-atasan').value.trim(),
+        app_jam_masuk: document.getElementById('set-jam-masuk').value || '07:30',
+        app_jam_pulang: document.getElementById('set-jam-pulang').value || '14:00',
+        app_kiosk_pin: (document.getElementById('set-kiosk-pin').value || '').trim() || 'admin2026',
+        app_gps_enabled: document.getElementById('set-gps-enabled').checked ? 'true' : 'false',
+        app_gps_lat: document.getElementById('set-gps-lat').value.trim(),
+        app_gps_lng: document.getElementById('set-gps-lng').value.trim(),
+        app_gps_radius: document.getElementById('set-gps-radius').value.trim() || '100'
+      };
+
+      if (settingsData.app_gps_enabled === 'true') {
+        const latNum = parseFloat(settingsData.app_gps_lat);
+        const lngNum = parseFloat(settingsData.app_gps_lng);
+        if (isNaN(latNum) || isNaN(lngNum)) {
+          return showToast("Koordinat Latitude & Longitude wajib diisi valid jika GPS diaktifkan!", "error");
+        }
+      }
+
+      Object.entries(settingsData).forEach(([k, v]) => localStorage.setItem(k, v));
+      applySettingsToUI();
+
+      if (isOfflinePreviewMode()) {
+        showToast("Pengaturan disimpan di perangkat lokal.", "success");
+      } else {
+        const btn = document.getElementById('btn-save-settings');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+        try {
+          const result = await callBackendGAS({ action: 'saveSettings', data: settingsData });
+          if (result.status === 'success') {
+            showToast("Pengaturan berhasil disimpan ke Google Spreadsheet!", "success");
+          } else {
+            throw new Error(result.message);
+          }
+        } catch (err) {
+          showToast("Gagal menyimpan: " + err.message, "error");
+        } finally {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan';
+        }
+      }
+    }
+
+    // =========================================================
+    // INISIALISASI MODEL FACE-API (LANGSUNG BUKA KIOSK TERKUNCI)
+    // =========================================================
+    window.onload = async () => {
+      loadLocalStorageDB();
+      isKioskLocked = true;
+      updateConnectionBadgeUI();
+      applyKioskLockUI();
+
+      await loadSettings();
+      startLiveClock();
+      refreshCameraDevices();
+
+      const todayIso = getTodayIsoDate();
+      document.getElementById('filter-date').value = todayIso;
+      document.getElementById('manual-tanggal').value = todayIso;
+      document.getElementById('filter-month').value = todayIso.slice(0, 7);
+
+      try {
+        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+        await Promise.all([
+          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
+          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
+          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
+        ]);
+
+        document.getElementById('loading-overlay').style.display = 'none';
+
+        // Langsung masuk ke layar Kiosk Absensi yang sudah terkunci rapat
+        localStorage.setItem('app_is_logged_in', 'true');
+        navigate('admin');
+      } catch (error) {
+        console.error(error);
+        document.getElementById('loading-text').textContent = "Gagal memuat model AI. Pastikan koneksi internet aktif lalu muat ulang halaman.";
+        document.getElementById('loading-text').classList.add('text-red-600', 'font-bold');
+      }
+    };
+
+    // =========================================================
+    // PENGATURAN SERVER, LAYAR PENUH, TANGGAL, JAM & NAVIGASI
+    // =========================================================
+    async function loadSettings() {
+      applySettingsToUI();
+      if (!isOfflinePreviewMode()) {
+        try {
+          const result = await callBackendGAS({ action: 'getSettings' });
+          if (result.status === 'success' && result.data) {
+            Object.entries(result.data).forEach(([k, v]) => localStorage.setItem(k, v));
+            applySettingsToUI();
+          }
+        } catch (err) {
+          console.error("Gagal memuat pengaturan dari server:", err);
+        }
+      }
+    }
+
+    function enterDeviceFullscreen() {
+      const el = document.documentElement;
+      if (!document.fullscreenElement && el.requestFullscreen) {
+        el.requestFullscreen().catch(() => {});
+      }
+    }
+
+    function toggleDeviceFullscreen() {
+      const icon = document.getElementById('icon-fullscreen');
+      if (!document.fullscreenElement) {
+        enterDeviceFullscreen();
+        if (icon) icon.className = 'fa-solid fa-compress';
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+        if (icon) icon.className = 'fa-solid fa-expand';
+      }
+    }
+
     function getTodayIsoDate() {
       const now = new Date();
       const y = now.getFullYear();
@@ -1370,185 +1767,6 @@
       setInterval(update, 1000);
     }
 
-    // =========================================================
-    // INISIALISASI MODEL FACE-API
-    // =========================================================
-    window.onload = async () => {
-      loadLocalStorageDB();
-      updateConnectionBadgeUI();
-
-      await loadSettings();
-      startLiveClock();
-      refreshCameraDevices();
-
-      const todayIso = getTodayIsoDate();
-      document.getElementById('filter-date').value = todayIso;
-      document.getElementById('manual-tanggal').value = todayIso;
-      document.getElementById('filter-month').value = todayIso.slice(0, 7);
-
-      try {
-        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
-        await Promise.all([
-          faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL),
-          faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL),
-          faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL)
-        ]);
-
-        document.getElementById('loading-overlay').style.display = 'none';
-
-        if (isOfflinePreviewMode() || localStorage.getItem('app_is_logged_in') === 'true') {
-          localStorage.setItem('app_is_logged_in', 'true');
-          navigate('admin');
-        } else {
-          navigate('landing');
-        }
-      } catch (error) {
-        console.error(error);
-        document.getElementById('loading-text').textContent = "Gagal memuat model AI. Pastikan koneksi internet aktif lalu muat ulang halaman.";
-        document.getElementById('loading-text').classList.add('text-red-600', 'font-bold');
-      }
-    };
-
-    // =========================================================
-    // PENGATURAN & PROFIL LEMBAGA
-    // =========================================================
-    async function loadSettings() {
-      applySettingsToUI();
-      if (!isOfflinePreviewMode()) {
-        try {
-          const result = await callBackendGAS({ action: 'getSettings' });
-          if (result.status === 'success' && result.data) {
-            Object.entries(result.data).forEach(([k, v]) => localStorage.setItem(k, v));
-            applySettingsToUI();
-          }
-        } catch (err) {
-          console.error("Gagal memuat pengaturan dari server:", err);
-        }
-      }
-    }
-
-    function applySettingsToUI() {
-      const getVal = (k, def) => localStorage.getItem(k) || def;
-      const nama = getVal('app_nama_lembaga', 'SMK NEGERI 1 SINGKIL UTARA');
-      const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
-      const logo = getVal('app_logo_url', '');
-      const alamat = getVal('app_alamat', 'Jl. Singkil - Subulussalam, Kec. Singkil Utara, Kab. Aceh Singkil');
-      const tempatTtd = getVal('app_tempat_ttd', 'Aceh Singkil');
-      const jAtasan = getVal('app_jenis_atasan', 'Kepala Sekolah');
-      const nAtasan = getVal('app_nama_atasan', 'Sakinah, S.Pt');
-      const idTAtasan = getVal('app_jenis_id_atasan', 'NIP');
-      const idNAtasan = getVal('app_nomor_id_atasan', '19800528 200604 2 004');
-      const jamMasuk = getVal('app_jam_masuk', '07:30');
-      const jamPulang = getVal('app_jam_pulang', '14:00');
-      const rawGpsEnabled = String(getVal('app_gps_enabled', 'false')).toLowerCase();
-      const gpsEnabled = rawGpsEnabled === 'true' || rawGpsEnabled === '1';
-      const gpsLat = getVal('app_gps_lat', '2.336400');
-      const gpsLng = getVal('app_gps_lng', '97.812500');
-      const gpsRadius = getVal('app_gps_radius', '100');
-
-      document.getElementById('ui-nama-lembaga').textContent = nama;
-      document.getElementById('ui-nav-title').textContent = nama;
-      document.getElementById('ui-profil-lembaga').textContent = profil;
-      document.getElementById('ui-landing-jam-masuk').textContent = jamMasuk + ' WIB';
-      document.getElementById('ui-landing-jam-pulang').textContent = jamPulang + ' WIB';
-      document.getElementById('badge-jam-masuk').textContent = jamMasuk;
-      document.getElementById('badge-jam-pulang').textContent = jamPulang;
-
-      document.getElementById('set-nama').value = nama;
-      document.getElementById('set-profil').value = profil;
-      document.getElementById('set-logo').value = logo;
-      document.getElementById('set-alamat').value = alamat;
-      document.getElementById('set-tempat-ttd').value = tempatTtd;
-      document.getElementById('set-jenis-atasan').value = jAtasan;
-      document.getElementById('set-nama-atasan').value = nAtasan;
-      document.getElementById('set-jenis-id-atasan').value = idTAtasan;
-      document.getElementById('set-nomor-id-atasan').value = idNAtasan;
-      document.getElementById('set-jam-masuk').value = jamMasuk;
-      document.getElementById('set-jam-pulang').value = jamPulang;
-
-      const elGpsEn = document.getElementById('set-gps-enabled');
-      if (elGpsEn) elGpsEn.checked = gpsEnabled;
-      const elGpsLat = document.getElementById('set-gps-lat');
-      if (elGpsLat) elGpsLat.value = gpsLat;
-      const elGpsLng = document.getElementById('set-gps-lng');
-      if (elGpsLng) elGpsLng.value = gpsLng;
-      const elGpsRad = document.getElementById('set-gps-radius');
-      if (elGpsRad) elGpsRad.value = gpsRadius;
-
-      updateKioskGpsStatusUI();
-
-      ['landing', 'login', 'nav'].forEach(prefix => {
-        const img = document.getElementById(`img-${prefix}`);
-        const icon = document.getElementById(`icon-${prefix}`);
-        if (logo && logo.trim() !== '') {
-          img.src = logo;
-          img.classList.remove('hidden');
-          if (icon) icon.style.display = 'none';
-        } else {
-          img.classList.add('hidden');
-          if (icon) icon.style.display = '';
-        }
-      });
-    }
-
-    async function saveSettings() {
-      const nama = document.getElementById('set-nama').value.trim();
-      if (!nama) return showToast("Nama lembaga wajib diisi.", "error");
-
-      const settingsData = {
-        app_nama_lembaga: nama,
-        app_profil_singkat: document.getElementById('set-profil').value.trim(),
-        app_logo_url: document.getElementById('set-logo').value.trim(),
-        app_alamat: document.getElementById('set-alamat').value.trim(),
-        app_tempat_ttd: document.getElementById('set-tempat-ttd').value.trim(),
-        app_jenis_atasan: document.getElementById('set-jenis-atasan').value.trim(),
-        app_nama_atasan: document.getElementById('set-nama-atasan').value.trim(),
-        app_jenis_id_atasan: document.getElementById('set-jenis-id-atasan').value.trim(),
-        app_nomor_id_atasan: document.getElementById('set-nomor-id-atasan').value.trim(),
-        app_jam_masuk: document.getElementById('set-jam-masuk').value || '07:30',
-        app_jam_pulang: document.getElementById('set-jam-pulang').value || '14:00',
-        app_gps_enabled: document.getElementById('set-gps-enabled').checked ? 'true' : 'false',
-        app_gps_lat: document.getElementById('set-gps-lat').value.trim(),
-        app_gps_lng: document.getElementById('set-gps-lng').value.trim(),
-        app_gps_radius: document.getElementById('set-gps-radius').value.trim() || '100'
-      };
-
-      if (settingsData.app_gps_enabled === 'true') {
-        const latNum = parseFloat(settingsData.app_gps_lat);
-        const lngNum = parseFloat(settingsData.app_gps_lng);
-        if (isNaN(latNum) || isNaN(lngNum)) {
-          return showToast("Koordinat Latitude & Longitude wajib diisi valid jika GPS diaktifkan!", "error");
-        }
-      }
-
-      Object.entries(settingsData).forEach(([k, v]) => localStorage.setItem(k, v));
-      applySettingsToUI();
-
-      if (isOfflinePreviewMode()) {
-        showToast("Pengaturan disimpan di perangkat lokal.", "success");
-      } else {
-        const btn = document.getElementById('btn-save-settings');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-        try {
-          const result = await callBackendGAS({ action: 'saveSettings', data: settingsData });
-          if (result.status === 'success') {
-            showToast("Pengaturan berhasil disimpan ke Google Spreadsheet!", "success");
-          } else {
-            throw new Error(result.message);
-          }
-        } catch (err) {
-          showToast("Gagal menyimpan: " + err.message, "error");
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan';
-        }
-      }
-    }
-
-    // =========================================================
-    // NAVIGASI & MODAL KONFIRMASI
-    // =========================================================
     function navigate(viewId) {
       stopCamera('reg');
       stopCamera('kiosk');
@@ -1561,20 +1779,29 @@
     }
 
     function switchAdminTab(tabName) {
+      if (isKioskLocked && tabName !== 'scanner') {
+        openUnlockPinModal();
+        return;
+      }
       document.querySelectorAll('.admin-tab').forEach(el => {
         el.classList.remove('text-emerald-700', 'bg-emerald-50', 'border', 'border-emerald-200', 'font-bold');
         el.classList.add('text-slate-600', 'font-semibold');
       });
       const activeTab = document.getElementById(`tab-${tabName}`);
-      activeTab.classList.remove('text-slate-600', 'font-semibold');
-      activeTab.classList.add('text-emerald-700', 'bg-emerald-50', 'border', 'border-emerald-200', 'font-bold');
+      if (activeTab) {
+        activeTab.classList.remove('text-slate-600', 'font-semibold');
+        activeTab.classList.add('text-emerald-700', 'bg-emerald-50', 'border', 'border-emerald-200', 'font-bold');
+      }
 
       document.querySelectorAll('.admin-content').forEach(el => {
         el.classList.remove('block');
         el.classList.add('hidden');
       });
-      document.getElementById(`admin-content-${tabName}`).classList.remove('hidden');
-      document.getElementById(`admin-content-${tabName}`).classList.add('block');
+      const targetContent = document.getElementById(`admin-content-${tabName}`);
+      if (targetContent) {
+        targetContent.classList.remove('hidden');
+        targetContent.classList.add('block');
+      }
 
       stopCamera('kiosk');
       stopCamera('reg');
@@ -1586,11 +1813,10 @@
       if (tabName === 'manual') initManualForm();
       if (tabName === 'absensi') loadAndRenderRecap();
       if (tabName === 'pegawai') fetchPegawaiData();
-      if (tabName === 'scanner') refreshKioskGpsPosition(false);
     }
 
     // =========================================================
-    // SISTEM GEOFENCING GPS (KUNCI TITIK LOKASI ABSENSI)
+    // GPS GEOFENCING (HAVERSINE DISTANCE)
     // =========================================================
     function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
       const R = 6371000;
@@ -1633,93 +1859,83 @@
     }
 
     async function useCurrentGpsForSettings() {
-      showToast("Mengambil titik koordinat GPS saat ini...", "info");
+      showToast("Mengambil titik koordinat GPS perangkat...", "info");
       try {
         const pos = await getCurrentDevicePosition();
         document.getElementById('set-gps-lat').value = pos.lat.toFixed(6);
         document.getElementById('set-gps-lng').value = pos.lng.toFixed(6);
         document.getElementById('set-gps-enabled').checked = true;
-        showToast(`Titik lokasi berhasil dikunci! (Akurasi ±${Math.round(pos.accuracy)}m)`, "success");
+        showToast(`Koordinat terkunci (${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)})`, "success");
       } catch (err) {
         showToast(err.message, "error");
       }
     }
 
-    function updateKioskGpsStatusUI(statusInfo = null) {
-      const iconEl = document.getElementById('kiosk-gps-icon');
-      const textEl = document.getElementById('kiosk-gps-text');
-      if (!iconEl || !textEl) return;
-
-      const rawEnabled = String(localStorage.getItem('app_gps_enabled') || 'false').toLowerCase();
-      const enabled = rawEnabled === 'true' || rawEnabled === '1';
-      if (!enabled) {
-        iconEl.className = 'fa-solid fa-location-dot text-slate-400 shrink-0';
-        textEl.className = 'font-bold text-slate-500 truncate';
-        textEl.textContent = 'GPS Geofencing: Nonaktif (Klik "Atur GPS" untuk mengunci)';
-        return;
-      }
-
-      if (!statusInfo) {
-        iconEl.className = 'fa-solid fa-location-dot text-blue-500 shrink-0';
-        textEl.className = 'font-bold text-blue-700 truncate';
-        textEl.textContent = 'GPS Geofencing Aktif - Menunggu cek lokasi...';
-        return;
-      }
-
-      if (statusInfo.allowed) {
-        iconEl.className = 'fa-solid fa-circle-check text-emerald-600 shrink-0';
-        textEl.className = 'font-bold text-emerald-700 truncate';
-        textEl.textContent = `Dalam Area Absen (${Math.round(statusInfo.distance)}m / Maks ${statusInfo.radius}m)`;
-      } else {
-        iconEl.className = 'fa-solid fa-triangle-exclamation text-red-600 shrink-0';
-        textEl.className = 'font-bold text-red-600 truncate';
-        textEl.textContent = statusInfo.error || `Di Luar Area! Jarak ${Math.round(statusInfo.distance)}m (Maks ${statusInfo.radius}m)`;
-      }
+    function getGpsConfig() {
+      const enabled = String(localStorage.getItem('app_gps_enabled') || 'false').toLowerCase() === 'true';
+      const lat = parseFloat(localStorage.getItem('app_gps_lat') || '2.336400');
+      const lng = parseFloat(localStorage.getItem('app_gps_lng') || '97.812500');
+      const radius = parseFloat(localStorage.getItem('app_gps_radius') || '100') || 100;
+      return { enabled, lat, lng, radius };
     }
 
-    async function validateGpsGeofence(notifyOnSuccess = false) {
-      const rawEnabled = String(localStorage.getItem('app_gps_enabled') || 'false').toLowerCase();
-      const enabled = rawEnabled === 'true' || rawEnabled === '1';
-      if (!enabled) {
-        updateKioskGpsStatusUI();
-        return { allowed: true };
-      }
-
-      const targetLat = parseFloat(localStorage.getItem('app_gps_lat'));
-      const targetLng = parseFloat(localStorage.getItem('app_gps_lng'));
-      const maxRadius = parseFloat(localStorage.getItem('app_gps_radius')) || 100;
-
-      if (isNaN(targetLat) || isNaN(targetLng)) {
-        const res = { allowed: false, error: 'Titik koordinat sekolah belum diatur admin!' };
-        updateKioskGpsStatusUI(res);
-        return res;
+    async function refreshKioskGpsPosition(showAlert = false) {
+      const cfg = getGpsConfig();
+      const textEl = document.getElementById('kiosk-gps-text');
+      const iconEl = document.getElementById('kiosk-gps-icon');
+      if (!cfg.enabled) {
+        if (textEl) textEl.textContent = "GPS Geofencing: Nonaktif (Bebas Lokasi)";
+        if (iconEl) iconEl.className = "fa-solid fa-location-dot text-slate-400 shrink-0";
+        return { allowed: true, distance: 0 };
       }
 
       try {
         const pos = await getCurrentDevicePosition();
-        const dist = calculateHaversineMeters(pos.lat, pos.lng, targetLat, targetLng);
-        const allowed = dist <= maxRadius;
-        const result = { allowed, distance: dist, radius: maxRadius };
-        updateKioskGpsStatusUI(result);
-        if (allowed && notifyOnSuccess) {
-          showToast(`Lokasi valid! Jarak Anda ${Math.round(dist)} meter dari titik absen.`, "success");
+        const dist = Math.round(calculateHaversineMeters(pos.lat, pos.lng, cfg.lat, cfg.lng));
+        const allowed = dist <= cfg.radius;
+
+        if (textEl) {
+          textEl.textContent = allowed
+            ? `Dalam Radius (${dist}m / Maks ${cfg.radius}m)`
+            : `Di Luar Radius (${dist}m / Maks ${cfg.radius}m)`;
         }
-        return result;
+        if (iconEl) {
+          iconEl.className = allowed
+            ? "fa-solid fa-location-dot text-emerald-600 shrink-0"
+            : "fa-solid fa-location-dot text-red-600 shrink-0";
+        }
+        if (showAlert) {
+          showToast(
+            allowed
+              ? `Posisi valid: berjarak ${dist} meter dari titik absen.`
+              : `Di luar titik lokasi! Jarak Anda ${dist} meter (maksimal ${cfg.radius}m).`,
+            allowed ? "success" : "error"
+          );
+        }
+        return { allowed, distance: dist };
       } catch (err) {
-        const res = { allowed: false, error: err.message };
-        updateKioskGpsStatusUI(res);
-        return res;
+        if (showAlert) showToast(err.message, "error");
+        return { allowed: false, error: err.message };
       }
     }
 
-    async function refreshKioskGpsPosition(showAlert = false) {
-      const res = await validateGpsGeofence(showAlert);
-      if (!res.allowed && showAlert) {
-        showToast(res.error || `Anda berada di luar radius absen (${Math.round(res.distance)}m dari titik lokasi).`, "error");
+    function updateKioskGpsStatusUI() {
+      const cfg = getGpsConfig();
+      const textEl = document.getElementById('kiosk-gps-text');
+      const iconEl = document.getElementById('kiosk-gps-icon');
+      if (!textEl || !iconEl) return;
+      if (cfg.enabled) {
+        textEl.textContent = `GPS Geofencing: Aktif (Radius ${cfg.radius}m)`;
+        iconEl.className = "fa-solid fa-location-dot text-emerald-600 shrink-0";
+      } else {
+        textEl.textContent = "GPS Geofencing: Nonaktif (Bebas Lokasi)";
+        iconEl.className = "fa-solid fa-location-dot text-slate-400 shrink-0";
       }
-      return res;
     }
 
+    // =========================================================
+    // NOTIFIKASI TOAST & MODAL KONFIRMASI
+    // =========================================================
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
       const toast = document.createElement('div');
@@ -1805,7 +2021,7 @@
     }
 
     // =========================================================
-    // KONTROL KAMERA DENGAN FALLBACK CERDAS & NATIVE CAMERA HP
+    // KONTROL KAMERA & KAMERA HP NATIVE (ZERO-IMAGE)
     // =========================================================
     function openCameraHelpModal(errMsg = '') {
       const modal = document.getElementById('camera-help-modal');
@@ -1852,7 +2068,7 @@
       selectedCameraDeviceId = select ? select.value : '';
       if (currentStream) {
         if (mode === 'kiosk') {
-          startKioskScanner();
+          startKioskScanner('default');
         } else {
           startCamera('reg');
         }
@@ -1864,51 +2080,34 @@
       if (lastCameraMode === 'reg') {
         startCamera('reg');
       } else {
-        startKioskScanner();
+        startKioskScanner('default');
       }
     }
 
-    async function acquireMediaStreamWithFallback(preferMobileFront = false) {
+    async function acquireMediaStreamWithFallback(preferFrontPhone = false) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Browser tidak mendukung API kamera (HTTPS diperlukan).");
       }
 
-      // Jika pengguna menekan tombol "Kamera HP", otomatis cari deviceId kamera depan (front/user) terlebih dahulu
-      if (preferMobileFront && navigator.mediaDevices.enumerateDevices) {
-        try {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const videoInputs = devices.filter(d => d.kind === 'videoinput');
-          const frontCam = videoInputs.find(d => /front|user|depan|selfie|facing front/i.test(d.label));
-          if (frontCam && frontCam.deviceId) {
-            selectedCameraDeviceId = frontCam.deviceId;
-            const selectEl = document.getElementById('camera-device-select');
-            if (selectEl) selectEl.value = frontCam.deviceId;
-          }
-        } catch (e) {}
-      }
-
       const constraintsList = [];
-      if (selectedCameraDeviceId) {
-        constraintsList.push({ video: { deviceId: { exact: selectedCameraDeviceId } }, audio: false });
-      }
-      if (preferMobileFront) {
+      if (preferFrontPhone) {
         constraintsList.push(
           { video: { facingMode: { exact: "user" } }, audio: false },
-          { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }
+          { video: { facingMode: "user", width: { ideal: 720 }, height: { ideal: 960 } }, audio: false }
         );
-      } else {
-        constraintsList.push(
-          { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-          { video: { facingMode: "user" }, audio: false },
-          { video: true, audio: false }
-        );
+      } else if (selectedCameraDeviceId) {
+        constraintsList.push({ video: { deviceId: { exact: selectedCameraDeviceId } }, audio: false });
       }
+      constraintsList.push(
+        { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+        { video: { facingMode: "user" }, audio: false },
+        { video: true, audio: false }
+      );
 
       let lastErr = null;
       for (const constraints of constraintsList) {
         try {
-          const stream = await navigator.mediaDevices.getUserMedia(constraints);
-          return stream;
+          return await navigator.mediaDevices.getUserMedia(constraints);
         } catch (err) {
           lastErr = err;
           if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
@@ -1919,10 +2118,8 @@
       throw lastErr || new Error("Gagal mengakses perangkat kamera.");
     }
 
-    async function startCamera(mode, options = {}) {
+    async function startCamera(mode, preferFrontPhone = false) {
       lastCameraMode = mode;
-      const preferMobileFront = Boolean(options.preferMobileFront);
-      const suppressModal = Boolean(options.suppressModal);
       const video = document.getElementById(mode === 'reg' ? 'video-reg' : 'video-kiosk');
 
       if (currentStream) {
@@ -1931,7 +2128,7 @@
       }
 
       try {
-        currentStream = await acquireMediaStreamWithFallback(preferMobileFront);
+        currentStream = await acquireMediaStreamWithFallback(preferFrontPhone);
         video.setAttribute('playsinline', '');
         video.setAttribute('autoplay', '');
         video.muted = true;
@@ -1951,9 +2148,7 @@
           document.getElementById('camera-placeholder').classList.add('hidden');
           document.getElementById('scanner-beam').classList.remove('hidden');
           const st = document.getElementById('kiosk-status');
-          st.innerHTML = preferMobileFront
-            ? '<i class="fa-solid fa-mobile-screen-button"></i> Kamera Depan HP Aktif'
-            : '<i class="fa-solid fa-video"></i> Kamera Aktif';
+          st.innerHTML = '<i class="fa-solid fa-video"></i> Kamera Aktif';
           st.className = 'px-3.5 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200 flex items-center gap-1.5';
         }
         return true;
@@ -1962,22 +2157,20 @@
         const errName = err.name || 'Error';
         const errMsg = err.message || String(err);
 
-        if (!suppressModal) {
-          let userMsg = "Izin kamera ditolak atau perangkat kamera tidak tersedia.";
-          if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-            userMsg = "Akses kamera diblokir browser/iframe. Klik 'Kamera Diblokir? Klik Solusi'.";
-          } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-            userMsg = "Perangkat kamera depan tidak ditemukan pada HP ini.";
-          } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-            userMsg = "Kamera sedang digunakan aplikasi lain.";
-          }
-
-          showToast(userMsg, "error");
-          if (mode === 'reg') {
-            document.getElementById('reg-status').innerHTML = `<i class='fa-solid fa-triangle-exclamation text-red-600 mr-1'></i> ${userMsg}`;
-          }
-          openCameraHelpModal(`${errName}: ${errMsg}`);
+        let userMsg = "Izin kamera ditolak atau perangkat kamera tidak tersedia.";
+        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+          userMsg = "Akses kamera diblokir browser/iframe. Klik 'Kamera Diblokir? Klik Solusi'.";
+        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+          userMsg = "Perangkat kamera tidak ditemukan pada perangkat ini.";
+        } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+          userMsg = "Kamera sedang digunakan aplikasi lain.";
         }
+
+        showToast(userMsg, "error");
+        if (mode === 'reg') {
+          document.getElementById('reg-status').innerHTML = `<i class='fa-solid fa-triangle-exclamation text-red-600 mr-1'></i> ${userMsg}`;
+        }
+        openCameraHelpModal(`${errName}: ${errMsg}`);
         return false;
       }
     }
@@ -2009,6 +2202,58 @@
       }
     }
 
+    function triggerNativePhoneCamera() {
+      // Langsung aktifkan kamera depan HP secara live di layar (anti-galeri)
+      startKioskScanner('front-phone');
+    }
+
+    async function handleNativePhoneCameraCapture(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const objectUrl = URL.createObjectURL(file);
+      const tempImg = new Image();
+      tempImg.onload = async () => {
+        try {
+          if (labeledDescriptors.length === 0) await fetchPegawaiData();
+          const validDescriptors = labeledDescriptors.filter(ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128);
+          if (validDescriptors.length === 0) {
+            throw new Error("Belum ada data wajah terdaftar di sistem.");
+          }
+
+          const detection = await faceapi
+            .detectSingleFace(tempImg, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+          if (!detection) {
+            throw new Error("Wajah tidak terdeteksi jelas. Silakan ulangi dengan pencahayaan cukup.");
+          }
+
+          const matcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
+          const match = matcher.findBestMatch(detection.descriptor);
+          if (match.label === 'unknown') {
+            throw new Error("Wajah tidak dikenali dalam database biometrik.");
+          }
+
+          const nama = match.label;
+          const todayIso = getTodayIsoDate();
+          const nowTime = getCurrentTimeHHMMSS();
+          const existingToday = cachedAbsensi.find(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
+          const isCheckoutMode = kioskSessionMode === 'pulang' || (kioskSessionMode === 'auto' && existingToday && isAfterCheckoutTime(nowTime));
+
+          await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+          tempImg.src = '';
+          event.target.value = '';
+        }
+      };
+      tempImg.src = objectUrl;
+    }
+
     function updateLivenessBanner(text, state = 'idle') {
       const textEl = document.getElementById('liveness-instruction');
       const badgeEl = document.getElementById('liveness-progress-badge');
@@ -2035,165 +2280,24 @@
     }
 
     // =========================================================
-    // FITUR KAMERA DEPAN HP LANGSUNG (ANTI-GALERI ANDROID)
-    // =========================================================
-    async function triggerNativePhoneCamera() {
-      const gpsCheck = await validateGpsGeofence(false);
-      if (!gpsCheck.allowed) {
-        const msg = gpsCheck.error || `Absen ditolak! Anda berjarak ${Math.round(gpsCheck.distance)}m dari titik absen (Maks ${gpsCheck.radius}m).`;
-        updateLivenessBanner(msg, 'warning');
-        return showToast(msg, "error");
-      }
-
-      // Hentikan stream lama & paksa beralih ke kamera depan HP secara langsung (Live Stream tanpa buka File Picker / Galeri)
-      selectedCameraDeviceId = '';
-      showToast("Mengaktifkan kamera depan HP secara langsung (Anti-Galeri)...", "info");
-
-      const liveSuccess = await startKioskScanner('mobile_front', true);
-      if (liveSuccess) {
-        return;
-      }
-
-      // Fallback darurat hanya jika halaman masih dibungkus iframe GAS yang memblokir WebRTC
-      const nativeInput = document.getElementById('native-phone-camera-input');
-      if (!nativeInput) return;
-
-      showToast("Iframe memblokir live camera, membuka mode jepret cepat...", "warning");
-      nativeInput.value = '';
-      nativeInput.setAttribute('accept', 'image/*;capture=camera');
-      nativeInput.setAttribute('capture', 'user');
-      nativeInput.click();
-    }
-
-    async function handleNativePhoneCameraCapture(event) {
-      const file = event.target.files && event.target.files[0];
-      // Langsung kosongkan nilai input file agar referensi file segera dilepas
-      event.target.value = '';
-      if (!file) return;
-
-      const btnNative = document.getElementById('btn-native-phone-cam');
-      if (btnNative) {
-        btnNative.disabled = true;
-        btnNative.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Memindai...';
-      }
-      updateLivenessBanner('Memproses biometrik di RAM (Tanpa menyimpan foto)...', 'challenge');
-
-      let objectUrl = null;
-      let tempImg = new Image();
-
-      try {
-        if (labeledDescriptors.length === 0) {
-          await fetchPegawaiData();
-        }
-        const validDescriptors = labeledDescriptors.filter(
-          ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128
-        );
-        if (validDescriptors.length === 0) {
-          throw new Error("Database biometrik masih kosong. Silakan lakukan Registrasi Wajah dahulu.");
-        }
-
-        const localMatcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
-
-        // Buat URL objek sementara hanya di RAM browser
-        objectUrl = URL.createObjectURL(file);
-        await new Promise((resolve, reject) => {
-          tempImg.onload = resolve;
-          tempImg.onerror = () => reject(new Error("Gagal membaca tangkapan kamera HP."));
-          tempImg.src = objectUrl;
-        });
-
-        // Ekstraksi 128 vektor biometrik langsung di RAM
-        const detections = await faceapi
-          .detectAllFaces(tempImg, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
-          .withFaceLandmarks()
-          .withFaceDescriptors();
-
-        // Segera hapus & bersihkan objek foto dari RAM
-        URL.revokeObjectURL(objectUrl);
-        objectUrl = null;
-        tempImg.src = '';
-        tempImg = null;
-
-        if (!detections || detections.length === 0) {
-          updateLivenessBanner('Wajah tidak terdeteksi. Pastikan pencahayaan cukup.', 'warning');
-          throw new Error("Wajah tidak terdeteksi pada kamera HP. Silakan jepret ulang menghadap kamera.");
-        }
-
-        // Ambil wajah utama yang paling dekat/besar
-        const primaryFace = detections.sort(
-          (a, b) => (b.detection.box.width * b.detection.box.height) - (a.detection.box.width * a.detection.box.height)
-        )[0];
-
-        const match = localMatcher.findBestMatch(primaryFace.descriptor);
-        if (match.label === 'unknown') {
-          updateLivenessBanner('Wajah tidak dikenali di database biometrik.', 'warning');
-          throw new Error("Wajah tidak terdaftar di database biometrik.");
-        }
-
-        const nama = match.label;
-        const todayIso = getTodayIsoDate();
-        const nowTime = getCurrentTimeHHMMSS();
-        const existingToday = cachedAbsensi.find(
-          a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase()
-        );
-
-        const isCheckoutMode =
-          kioskSessionMode === 'pulang' ||
-          (kioskSessionMode === 'auto' && existingToday && isAfterCheckoutTime(nowTime));
-
-        if (existingToday && !isCheckoutMode) {
-          updateLivenessBanner(`${nama} sudah tercatat hadir hari ini.`, 'verified');
-          showToast(`${nama} sudah tercatat absen masuk hari ini (${existingToday.waktu}).`, "info");
-          return;
-        }
-
-        if (existingToday && isCheckoutMode && existingToday.waktuPulang && existingToday.waktuPulang !== '-') {
-          updateLivenessBanner(`${nama} sudah mencatat absen masuk & pulang hari ini.`, 'verified');
-          showToast(`${nama} sudah tercatat absen pulang hari ini (${existingToday.waktuPulang}).`, "info");
-          return;
-        }
-
-        updateLivenessBanner(
-          isCheckoutMode ? `Absen Pulang ${nama} berhasil! (Foto dihapus)` : `Absen Masuk ${nama} berhasil! (Foto dihapus)`,
-          'verified'
-        );
-
-        // Catat kehadiran otomatis & sinkronkan ke Spreadsheet
-        await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
-      } catch (err) {
-        showToast(err.message || "Gagal memproses kamera HP.", "error");
-      } finally {
-        // Pastikan memori foto benar-benar dibersihkan dalam kondisi apa pun
-        if (objectUrl) {
-          URL.revokeObjectURL(objectUrl);
-        }
-        if (tempImg) {
-          tempImg.src = '';
-        }
-        if (btnNative) {
-          btnNative.disabled = false;
-          btnNative.innerHTML = '<i class="fa-solid fa-mobile-screen-button"></i> Kamera HP';
-        }
-      }
-    }
-
-    // =========================================================
     // PEMINDAI WAJAH KIOSK (LANGSUNG DETEKSI MASUK & PULANG)
     // =========================================================
-    async function startKioskScanner(sourceMode = 'default', suppressModal = false) {
+    async function startKioskScanner(camVariant = 'default') {
       stopCamera('kiosk');
 
-      const gpsCheck = await validateGpsGeofence(false);
-      if (!gpsCheck.allowed) {
-        const msg = gpsCheck.error || `Absen ditolak! Anda berjarak ${Math.round(gpsCheck.distance)}m dari titik absen (Maks ${gpsCheck.radius}m).`;
-        updateLivenessBanner(msg, 'warning');
-        showToast(msg, "error");
-        return false;
+      const gpsCfg = getGpsConfig();
+      if (gpsCfg.enabled) {
+        updateLivenessBanner('Memverifikasi titik lokasi GPS perangkat...', 'challenge');
+        const gpsCheck = await refreshKioskGpsPosition(false);
+        if (!gpsCheck.allowed) {
+          const msg = gpsCheck.error || `Lokasi di luar titik absen (${gpsCheck.distance}m / maks ${gpsCfg.radius}m).`;
+          updateLivenessBanner(msg, 'warning');
+          showToast(msg, "error");
+          return;
+        }
       }
 
-      if (sourceMode !== 'mobile_front') {
-        showToast("Menyiapkan sensor biometrik wajah...", "info");
-      }
+      showToast("Menyiapkan sensor biometrik wajah...", "info");
 
       if (labeledDescriptors.length === 0) {
         await fetchPegawaiData();
@@ -2213,11 +2317,8 @@
         faceMatcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
       }
 
-      const camStarted = await startCamera('kiosk', {
-        preferMobileFront: sourceMode === 'mobile_front',
-        suppressModal: suppressModal
-      });
-      if (!camStarted) return false;
+      const camStarted = await startCamera('kiosk', camVariant === 'front-phone');
+      if (!camStarted) return;
 
       const video = document.getElementById('video-kiosk');
       const canvas = document.getElementById('canvas-kiosk');
@@ -2259,10 +2360,10 @@
 
             if (!faceMatcher) {
               new faceapi.draw.DrawBox(mirroredBox, {
-                label: 'Wajah Terdeteksi - Silakan Registrasi Dulu',
+                label: 'Wajah Terdeteksi - Belum Ada Data Terdaftar',
                 boxColor: '#f59e0b'
               }).draw(canvas);
-              updateLivenessBanner('Wajah terdeteksi, namun belum ada data terdaftar. Klik "Daftarkan Wajah".', 'challenge');
+              updateLivenessBanner('Wajah terdeteksi, namun belum ada data wajah terdaftar.', 'challenge');
               return;
             }
 
@@ -2311,7 +2412,6 @@
               return;
             }
 
-            // Verifikasi mikro-gerakan alami agar foto statis tertolak
             if (!livenessTracker[nama]) {
               livenessTracker[nama] = {
                 frames: 1,
@@ -2358,125 +2458,105 @@
       } else {
         video.onloadeddata = initDetectionLoop;
       }
-      return true;
-    }
-
-    // =========================================================
-    // PENCATATAN PRESENSI OTOMATIS (MASUK & PULANG TANPA GAMBAR)
-    // =========================================================
-    function normalizeDateIso(rawDate) {
-      if (!rawDate) return '';
-      const str = String(rawDate).trim();
-      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
-      // Tangani format DD/MM/YYYY atau DD-MM-YYYY dari Google Sheets
-      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
-      if (dmy) {
-        return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
-      }
-      // Tangani ISO timestamp (misal 2026-12-09T07:20:00.000Z)
-      const parsed = new Date(str);
-      if (!isNaN(parsed.getTime())) {
-        const y = parsed.getFullYear();
-        const m = String(parsed.getMonth() + 1).padStart(2, '0');
-        const d = String(parsed.getDate()).padStart(2, '0');
-        return `${y}-${m}-${d}`;
-      }
-      return str.slice(0, 10);
     }
 
     async function recordBiometricAttendance(nama, tipeScan = 'masuk') {
+      const gpsCfg = getGpsConfig();
+      if (gpsCfg.enabled) {
+        const gpsCheck = await refreshKioskGpsPosition(false);
+        if (!gpsCheck.allowed) {
+          showToast(gpsCheck.error || `Gagal absen: di luar radius lokasi (${gpsCheck.distance}m).`, "error");
+          return;
+        }
+      }
+
       const now = Date.now();
       const coolKey = `${nama}_${tipeScan}`;
       if (cooldownMap[coolKey] && (now - cooldownMap[coolKey] < 6000)) return;
       cooldownMap[coolKey] = now;
 
-      const gpsCheck = await validateGpsGeofence(false);
-      if (!gpsCheck.allowed) {
-        const msg = gpsCheck.error || `Absen ditolak! Anda berada di luar radius lokasi (${Math.round(gpsCheck.distance)}m).`;
-        updateLivenessBanner(msg, 'warning');
-        return showToast(msg, "error");
-      }
-
       const todayIso = getTodayIsoDate();
-      const nowTime = getCurrentTimeHHMMSS();
-      const person = cachedPegawai.find(p => p.nama.toLowerCase().trim() === nama.toLowerCase().trim()) || {
-        identitas: '-',
-        kategori: 'Guru'
-      };
+      const timeStr = getCurrentTimeHHMMSS();
+      const person = cachedPegawai.find(p => p.nama.toLowerCase() === nama.toLowerCase()) || { identitas: '-', kategori: 'Guru' };
+      const existingIdx = cachedAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
 
-      const existingIdx = cachedAbsensi.findIndex(
-        a => normalizeDateIso(a.tanggalIso || a.tanggal) === todayIso && a.nama.toLowerCase().trim() === nama.toLowerCase().trim()
-      );
-
-      let recordToSave = null;
-
+      let record;
       if (tipeScan === 'pulang' && existingIdx >= 0) {
-        recordToSave = {
+        record = {
           ...cachedAbsensi[existingIdx],
-          tanggalIso: todayIso,
-          waktuPulang: nowTime,
-          metode: 'Biometrik Wajah (Zero-Image)'
+          waktuPulang: timeStr,
+          tipeScan: 'pulang'
         };
-        cachedAbsensi[existingIdx] = recordToSave;
       } else if (tipeScan === 'pulang' && existingIdx < 0) {
-        // Jika langsung scan pulang tanpa scan masuk sebelumnya
-        recordToSave = {
+        record = {
           tanggalIso: todayIso,
           waktu: '-',
-          waktuPulang: nowTime,
+          waktuPulang: timeStr,
           identitas: person.identitas || '-',
-          nama: person.nama || nama,
+          nama: nama,
           kategori: person.kategori || 'Guru',
           ket: 'Hadir',
-          metode: 'Biometrik Wajah (Zero-Image)'
+          metode: 'Face Biometric AI',
+          tipeScan: 'pulang'
         };
-        cachedAbsensi.push(recordToSave);
       } else {
-        // Mode Absen Masuk
-        const statusMasuk = evaluateArrivalStatus(nowTime);
-        recordToSave = {
+        const statusKehadiran = evaluateArrivalStatus(timeStr);
+        record = {
           tanggalIso: todayIso,
-          waktu: nowTime,
+          waktu: timeStr,
           waktuPulang: '-',
           identitas: person.identitas || '-',
-          nama: person.nama || nama,
+          nama: nama,
           kategori: person.kategori || 'Guru',
-          ket: statusMasuk,
-          metode: 'Biometrik Wajah (Zero-Image)'
+          ket: statusKehadiran,
+          metode: 'Face Biometric AI',
+          tipeScan: 'masuk'
         };
-        if (existingIdx >= 0) {
-          cachedAbsensi[existingIdx] = recordToSave;
-        } else {
-          cachedAbsensi.push(recordToSave);
-        }
       }
 
-      // Langsung tampilkan ke daftar "Tercatat Hari Ini" secara instan (Optimistic UI)
-      dummyAbsensi = [...cachedAbsensi];
-      saveLocalStorageDB();
-      renderTodayKioskLog();
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        osc.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.14);
+      } catch (e) {}
 
-      showToast(
-        tipeScan === 'pulang'
-          ? `Absen Pulang ${recordToSave.nama} berhasil (${nowTime})!`
-          : `Absen Masuk ${recordToSave.nama} berhasil (${recordToSave.ket} - ${nowTime})!`,
-        "success"
-      );
-
-      // Kirim dan sinkronkan ke Google Spreadsheet jika terhubung ke GAS
-      if (!isOfflinePreviewMode()) {
-        try {
-          const result = await callBackendGAS({ action: 'recordAbsen', ...recordToSave });
-          if (result && result.status === 'success') {
-            await syncAttendanceData();
-          } else if (result && result.message) {
-            showToast("Info Server: " + result.message, "warning");
-          }
-        } catch (err) {
-          console.error("Gagal sinkron ke server GAS:", err);
-          showToast("Tersimpan di perangkat, sinkronisasi server tertunda.", "warning");
-        }
+      if (tipeScan === 'pulang') {
+        showToast(`${nama} tercatat ABSEN PULANG pada ${timeStr} (Tanpa foto)`, "success");
+      } else {
+        showToast(
+          `${nama} tercatat ${record.ket.toUpperCase()} pada ${timeStr} (Tanpa foto)`,
+          record.ket === 'Terlambat' ? 'warning' : 'success'
+        );
       }
+
+      if (isOfflinePreviewMode()) {
+        const dIdx = dummyAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
+        if (dIdx >= 0) dummyAbsensi[dIdx] = record;
+        else dummyAbsensi.push(record);
+        saveLocalStorageDB();
+        cachedAbsensi = [...dummyAbsensi];
+        renderTodayKioskLog();
+      } else {
+        if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
+        else cachedAbsensi.push(record);
+        renderTodayKioskLog();
+        await callBackendGAS({ action: 'recordAbsen', ...record });
+      }
+    }
+
+    function normalizeDateIso(val) {
+      if (!val) return '';
+      const str = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      }
+      return str;
     }
 
     function renderTodayKioskLog() {
@@ -2485,9 +2565,7 @@
       if (!logDiv || !countBadge) return;
 
       const todayIso = getTodayIsoDate();
-      const todayRecords = cachedAbsensi
-        .filter(a => normalizeDateIso(a.tanggalIso || a.tanggal) === todayIso)
-        .reverse();
+      const todayRecords = cachedAbsensi.filter(a => normalizeDateIso(a.tanggalIso) === todayIso).reverse();
 
       countBadge.textContent = `${todayRecords.length} Orang`;
 
@@ -2527,7 +2605,7 @@
     }
 
     // =========================================================
-    // LAPORAN WHATSAPP TERSUSUN RAPI (HADIR, TERLAMBAT, TIDAK MASUK)
+    // LAPORAN WHATSAPP TERSUSUN RAPI
     // =========================================================
     async function copyStringToClipboard(text) {
       try {
@@ -2551,12 +2629,8 @@
     }
 
     async function generateAndCopyWhatsAppReport(targetIsoDate = null, filterKategori = 'Semua') {
-      if (cachedPegawai.length === 0) {
-        await fetchPegawaiData();
-      }
-      if (cachedAbsensi.length === 0) {
-        await syncAttendanceData();
-      }
+      if (cachedPegawai.length === 0) await fetchPegawaiData();
+      if (cachedAbsensi.length === 0) await syncAttendanceData();
 
       const dateIso = targetIsoDate || getTodayIsoDate();
       const namaLembaga = (localStorage.getItem('app_nama_lembaga') || 'SMK NEGERI 1 SINGKIL UTARA').toUpperCase();
@@ -2572,7 +2646,7 @@
       });
 
       let masterList = cachedPegawai;
-      let dayRecords = cachedAbsensi.filter(a => a.tanggalIso === dateIso);
+      let dayRecords = cachedAbsensi.filter(a => normalizeDateIso(a.tanggalIso) === dateIso);
 
       if (filterKategori && filterKategori !== 'Semua') {
         masterList = masterList.filter(p => (p.kategori || 'Guru') === filterKategori);
@@ -2683,16 +2757,13 @@
       const textarea = document.getElementById('wa-report-textarea');
       if (!textarea) return;
       const ok = await copyStringToClipboard(textarea.value);
-      if (ok) {
-        showToast("Teks laporan WA disalin ke clipboard!", "success");
-      }
+      if (ok) showToast("Teks laporan WA disalin ke clipboard!", "success");
     }
 
     function openWhatsAppWithReport() {
       const textarea = document.getElementById('wa-report-textarea');
       if (!textarea) return;
-      const encodedText = encodeURIComponent(textarea.value);
-      window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
+      window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(textarea.value)}`, '_blank');
     }
 
     // =========================================================
@@ -2955,45 +3026,19 @@
     async function syncAttendanceData() {
       try {
         if (isOfflinePreviewMode()) {
-          cachedAbsensi = dummyAbsensi.map(item => ({
-            ...item,
-            tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
-          }));
+          cachedAbsensi = [...dummyAbsensi];
         } else {
           const result = await callBackendGAS({ action: 'getAbsensi' });
-          if (result && result.status === 'success' && Array.isArray(result.data)) {
-            const serverList = result.data.map(item => ({
+          if (result.status === 'success' && Array.isArray(result.data)) {
+            cachedAbsensi = result.data.map(item => ({
               ...item,
-              tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal),
-              waktu: item.waktu || '-',
-              waktuPulang: item.waktuPulang || '-'
+              tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
             }));
-
-            // Gabungkan dengan catatan lokal hari ini jika ada yang belum masuk respons server
-            const todayIso = getTodayIsoDate();
-            const localToday = dummyAbsensi.filter(a => normalizeDateIso(a.tanggalIso || a.tanggal) === todayIso);
-            localToday.forEach(loc => {
-              const existsOnServer = serverList.some(
-                s => s.tanggalIso === todayIso && s.nama.toLowerCase().trim() === loc.nama.toLowerCase().trim()
-              );
-              if (!existsOnServer) {
-                serverList.push({ ...loc, tanggalIso: todayIso });
-              }
-            });
-
-            cachedAbsensi = serverList;
-            dummyAbsensi = [...cachedAbsensi];
-            saveLocalStorageDB();
           }
         }
         renderTodayKioskLog();
       } catch (err) {
-        console.error("Sinkronisasi absensi gagal, memakai cache lokal:", err);
-        cachedAbsensi = dummyAbsensi.map(item => ({
-          ...item,
-          tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
-        }));
-        renderTodayKioskLog();
+        console.error(err);
       }
     }
 
@@ -3060,7 +3105,7 @@
 
         const dayMap = {};
         cachedAbsensi
-          .filter(a => a.tanggalIso === targetDate)
+          .filter(a => normalizeDateIso(a.tanggalIso) === targetDate)
           .forEach(a => { dayMap[a.nama.toLowerCase()] = a; });
 
         let cHadir = 0, cTelat = 0, cIzinSakit = 0, cAlpa = 0;
@@ -3119,7 +3164,7 @@
         `;
         currentPdfHead = [['NIP / Identitas', 'Nama Lengkap', 'Hadir (H)', 'Terlambat (T)', 'Izin/Sakit/DL', 'Alpa (A)']];
 
-        const monthRecords = cachedAbsensi.filter(a => a.tanggalIso && a.tanggalIso.startsWith(targetMonth));
+        const monthRecords = cachedAbsensi.filter(a => normalizeDateIso(a.tanggalIso).startsWith(targetMonth));
         let sumH = 0, sumT = 0, sumI = 0, sumA = 0;
         let rowsHtml = '';
 
