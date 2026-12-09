@@ -212,14 +212,14 @@
             type="password"
             id="input-unlock-pin"
             required
-            placeholder="Masukkan PIN Admin (Default: admin2026)"
+            placeholder="Masukkan PIN Rahasia Admin"
             class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center tracking-wider outline-none focus:ring-2 focus:ring-emerald-500"
           />
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="closeUnlockPinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
               Batal
             </button>
-            <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
+            <button type="submit" id="btn-submit-unlock-pin" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">
               <i class="fa-solid fa-unlock mr-1"></i> Buka Kunci
             </button>
           </div>
@@ -329,7 +329,7 @@
           <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
             <p class="font-extrabold mb-1"><i class="fa-solid fa-mobile-screen-button text-emerald-600 mr-1"></i> Gunakan Tombol "Kamera HP" di Perangkat Seluler:</p>
             <p>
-              Jika membuka dari HP Android/iPhone, klik tombol biru <strong>"Kamera HP"</strong> untuk langsung membuka aplikasi Kamera Depan bawaan HP tanpa melalui iframe browser.
+              Jika membuka dari HP Android/iPhone, klik tombol biru <strong>"Kamera HP"</strong> untuk langsung membuka kamera depan HP secara langsung.
             </p>
           </div>
 
@@ -387,7 +387,7 @@
             SMK NEGERI 1 SINGKIL UTARA
           </h1>
           <p id="ui-profil-lembaga" class="text-base text-slate-600 mb-7 leading-relaxed">
-            Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan <strong>tidak pernah disimpan</strong>.
+            Sistem Presensi Biometrik Anti-Titip dengan Validasi Kedipan Mata & Gerakan Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan <strong>tidak pernah disimpan</strong>.
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -397,7 +397,7 @@
               </div>
               <div>
                 <h3 class="font-bold text-slate-800 text-sm">Liveness Anti-Foto</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Verifikasi wajah langsung dari kamera. Foto HP atau gambar statis otomatis ditolak.</p>
+                <p class="text-xs text-slate-500 mt-0.5">Verifikasi kedipan mata & gerakan wajah asli. Foto HP atau gambar statis otomatis ditolak.</p>
               </div>
             </div>
 
@@ -477,7 +477,7 @@
 
         <div id="preview-hint" class="hidden mt-5 text-center">
           <span class="inline-block text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
-            Default Akun: <strong>admin</strong> / <strong>admin2026</strong>
+            Gunakan kredensial Administrator yang terdaftar di Google Spreadsheet
           </span>
         </div>
       </div>
@@ -495,7 +495,7 @@
             <h1 id="ui-nav-title" onclick="handleSecretAdminTap()" class="font-extrabold text-sm md:text-base text-slate-800 leading-tight truncate cursor-pointer select-none">SMKN 1 SINGKIL UTARA</h1>
             <button type="button" onclick="openGasConfigModal()" id="ui-connection-badge" class="text-[11px] text-emerald-700 hover:underline font-semibold flex items-center gap-1.5 text-left">
               <span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span>
-              <span class="truncate">Mode Zero-Image & Anti-Titip Aktif</span>
+              <span class="truncate">Terhubung Google Drive & Spreadsheet</span>
             </button>
           </div>
         </div>
@@ -685,7 +685,7 @@
                     </button>
                   </div>
 
-                  <!-- Tombol Aksi Kamera: Mulai Scanner, Kamera HP (Native), Hentikan -->
+                  <!-- Tombol Aksi Kamera: Mulai Scanner, Kamera HP (Live Front Camera), Hentikan -->
                   <div class="mt-3.5 flex flex-wrap sm:flex-nowrap gap-2.5 w-full">
                     <button type="button" onclick="startKioskScanner('default')" class="flex-1 py-3.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-play"></i> Mulai Scanner
@@ -698,19 +698,9 @@
                     </button>
                   </div>
 
-                  <!-- Input Cadangan Tersembunyi (Hanya jika dibuka dari dalam iframe GAS yang memblokir WebRTC) -->
-                  <input
-                    type="file"
-                    id="native-phone-camera-input"
-                    accept="image/*;capture=camera"
-                    capture="user"
-                    class="hidden"
-                    onchange="handleNativePhoneCameraCapture(event)"
-                  />
-
                   <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[540px]">
                     <i class="fa-solid fa-lock text-emerald-600 mr-1"></i>
-                    Privasi Terjamin: Baik lewat <strong>Mulai Scanner</strong> maupun <strong>Kamera HP</strong>, gambar wajah hanya dicocokkan sesaat di RAM dan langsung dihapus otomatis (0 KB disimpan).
+                    Privasi Terjamin: Gambar wajah hanya dicocokkan sesaat di RAM dengan verifikasi kedipan mata asli dan langsung dihapus otomatis (0 KB disimpan).
                   </p>
                 </div>
 
@@ -1141,7 +1131,7 @@
                     <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
                       <i class="fa-solid fa-key text-amber-600"></i> PIN / Sandi Buka Kunci Admin
                     </span>
-                    <input type="text" id="set-kiosk-pin" placeholder="admin2026" class="w-full p-2.5 bg-white border border-amber-300 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
+                    <input type="password" id="set-kiosk-pin" placeholder="Isi PIN baru untuk mengganti (min 6 karakter)" class="w-full p-2.5 bg-white border border-amber-300 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
                     <p class="text-[11px] text-amber-800 leading-relaxed">
                       Layar selalu terkunci pada <strong>Mode Kiosk Absensi</strong> saat dibuka. Ketuk <strong>Logo / Nama Sekolah 5 kali</strong> untuk memunculkan kotak PIN Admin ini.
                     </p>
@@ -1173,7 +1163,7 @@
     let runtimeGasUrl = DEFAULT_GAS_URL;
     let runtimeSettings = {
       app_nama_lembaga: 'SMK NEGERI 1 SINGKIL UTARA',
-      app_profil_singkat: 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.',
+      app_profil_singkat: 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Kedipan Mata & Gerakan Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.',
       app_logo_url: '',
       app_alamat: 'Jl. Singkil - Subulussalam, Kec. Singkil Utara, Kab. Aceh Singkil',
       app_tempat_ttd: 'Aceh Singkil',
@@ -1183,22 +1173,21 @@
       app_nomor_id_atasan: '19800528 200604 2 004',
       app_jam_masuk: '07:30',
       app_jam_pulang: '14:00',
-      app_kiosk_pin: 'admin2026',
+      app_kiosk_pin: '',
       app_gps_enabled: 'false',
       app_gps_lat: '2.336400',
       app_gps_lng: '97.812500',
       app_gps_radius: '100'
     };
 
+    // Offset waktu server (ms) untuk mencegah manipulasi jam perangkat klien
+    let serverTimeOffsetMs = 0;
+
     // Bersihkan sisa penyimpanan lokal browser jika pernah ada sebelumnya
     try { localStorage.clear(); } catch (e) {}
 
     function getActiveGasUrl() {
       return (runtimeGasUrl || DEFAULT_GAS_URL || "").trim();
-    }
-
-    function isOfflinePreviewMode() {
-      return !IS_GAS_NATIVE && !getActiveGasUrl();
     }
 
     function openGasConfigModal() {
@@ -1221,26 +1210,24 @@
 
     async function saveGasUrlConfig() {
       const val = document.getElementById('input-gas-url').value.trim();
-      if (val && !val.startsWith('https://script.google.com/')) {
-        return showToast("URL harus diawali dengan https://script.google.com/...", "error");
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        return showToast("URL wajib diisi dan diawali dengan https://script.google.com/...", "error");
       }
-      runtimeGasUrl = val || DEFAULT_GAS_URL;
+      runtimeGasUrl = val;
       closeGasConfigModal();
       updateConnectionBadgeUI();
 
-      if (getActiveGasUrl()) {
-        showToast("Menguji koneksi ke Google Apps Script...", "info");
-        try {
-          const pingRes = await callBackendGAS({ action: 'ping' });
-          if (pingRes && pingRes.status === 'success') {
-            showToast("Terhubung langsung ke Google Drive & Spreadsheet (100% Cloud)!", "success");
-            await loadSettings();
-            await fetchPegawaiData();
-            await syncAttendanceData();
-          }
-        } catch (err) {
-          showToast("Gagal terhubung ke server GAS: " + err.message, "warning");
+      showToast("Menguji koneksi ke Google Apps Script...", "info");
+      try {
+        const pingRes = await callBackendGAS({ action: 'ping' });
+        if (pingRes && pingRes.status === 'success') {
+          showToast("Berhasil terhubung ke Google Drive & Spreadsheet!", "success");
+          await loadSettings();
+          await fetchPegawaiData();
+          await syncAttendanceData();
         }
+      } catch (err) {
+        showToast("Gagal terhubung ke server GAS: " + err.message, "error");
       }
     }
 
@@ -1250,15 +1237,11 @@
       if (!connBadge) return;
 
       if (IS_GAS_NATIVE) {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">100% Cloud Google Drive & Spreadsheet (Native GAS)</span>`;
-        if (previewHint) previewHint.classList.add('hidden');
-      } else if (getActiveGasUrl()) {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">100% Cloud Google Drive & Spreadsheet (Tanpa LocalStorage) ✓</span>`;
-        if (previewHint) previewHint.classList.add('hidden');
+        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">Terhubung Google Drive & Spreadsheet (Native GAS)</span>`;
       } else {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 inline-block shrink-0"></span><span class="truncate">Server GAS Belum Terhubung</span>`;
-        if (previewHint) previewHint.classList.remove('hidden');
+        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">100% Cloud Drive & Spreadsheet (Tanpa LocalStorage)</span>`;
       }
+      if (previewHint) previewHint.classList.remove('hidden');
     }
 
     function callBackendGAS(payload) {
@@ -1275,16 +1258,19 @@
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           })
-            .then(r => r.json())
+            .then(r => {
+              if (!r.ok) throw new Error(`HTTP ${r.status}`);
+              return r.json();
+            })
             .then(res => resolve(res))
             .catch(err => reject(err));
         } else {
-          reject(new Error("URL Server Google Apps Script belum diatur."));
+          reject(new Error("URL Web App Google Apps Script belum diatur."));
         }
       });
     }
 
-    // State Global (Murni di RAM)
+    // State Global
     let currentStream = null;
     let lastCameraMode = 'kiosk';
     let selectedCameraDeviceId = '';
@@ -1302,27 +1288,33 @@
     let isKioskLocked = true;
     let secretTapCount = 0;
     let secretTapTimer = null;
+
+    // State Suara Komentator
     let isCommentatorVoiceEnabled = true;
-    let preferredIndonesianVoice = null;
+    let cachedIndonesianVoice = null;
 
     const cooldownMap = {};
     const livenessTracker = {};
 
     // =========================================================
-    // MESIN SUARA KOMENTATOR ANTUSIAS (BAHASA INDONESIA + FANFARE)
+    // MESIN SUARA KOMENTATOR ABSENSI (FANFARE + TTS BAHASA INDONESIA)
     // =========================================================
-    function initSpeechVoices() {
-      if (!('speechSynthesis' in window)) return;
-      const pickVoice = () => {
-        const voices = window.speechSynthesis.getVoices() || [];
-        preferredIndonesianVoice =
-          voices.find(v => v.lang && v.lang.toLowerCase().includes('id-id')) ||
-          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id')) ||
-          voices.find(v => v.name && v.name.toLowerCase().includes('indonesia')) ||
-          null;
-      };
-      pickVoice();
-      window.speechSynthesis.onvoiceschanged = pickVoice;
+    function loadIndonesianSpeechVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || voices.length === 0) return null;
+
+      cachedIndonesianVoice =
+        voices.find(v => v.lang.toLowerCase().includes('id-id') && v.name.toLowerCase().includes('google')) ||
+        voices.find(v => v.lang.toLowerCase().includes('id-id')) ||
+        voices.find(v => v.lang.toLowerCase().startsWith('id')) ||
+        voices.find(v => v.lang.toLowerCase().includes('ms-my')) ||
+        null;
+      return cachedIndonesianVoice;
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadIndonesianSpeechVoice;
     }
 
     function unlockAudioAndSpeechEngine() {
@@ -1331,75 +1323,102 @@
         if (AudioCtx) {
           const ctx = new AudioCtx();
           if (ctx.state === 'suspended') ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          gain.gain.value = 0.001;
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.02);
         }
       } catch (e) {}
+      loadIndonesianSpeechVoice();
+    }
 
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.getVoices();
-        } catch (e) {}
+    function toggleCommentatorVoice() {
+      isCommentatorVoiceEnabled = !isCommentatorVoiceEnabled;
+      updateVoiceButtonUI();
+      if (isCommentatorVoiceEnabled) {
+        unlockAudioAndSpeechEngine();
+        showToast("Suara Komentator Absensi DIAKTIFKAN!", "success");
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast("Suara Komentator dibisukan.", "info");
       }
     }
 
-    function cleanNameForCommentator(fullName) {
-      if (!fullName) return '';
-      // Ambil bagian sebelum koma pertama (menghilangkan gelar seperti S.Kom., S.Pd., M.Eng., dll.)
-      let clean = String(fullName).split(',')[0].trim();
-      // Hapus gelar depan umum jika ada
-      clean = clean.replace(/^(Drs?\.|Ir\.|Prof\.|H\.|Hj\.)\s+/gi, '').trim();
-      return clean || fullName;
+    function updateVoiceButtonUI() {
+      const btn = document.getElementById('btn-toggle-voice');
+      const icon = document.getElementById('icon-voice-status');
+      const txt = document.getElementById('text-voice-status');
+      if (!btn || !icon || !txt) return;
+
+      if (isCommentatorVoiceEnabled) {
+        btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 transition';
+        icon.className = 'fa-solid fa-volume-high';
+        txt.textContent = 'Suara On';
+      } else {
+        btn.className = 'px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
+        icon.className = 'fa-solid fa-volume-xmark';
+        txt.textContent = 'Suara Off';
+      }
     }
 
-    function playCelebrationFanfare() {
+    function playCommentatorFanfare(isCheckout = false) {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const now = ctx.currentTime;
+        if (ctx.state === 'suspended') ctx.resume();
 
-        // Nada terompet/fanfare ceria (C5 - E5 - G5 - C6)
-        const notes = [
-          { freq: 523.25, start: 0.00, dur: 0.11 },
-          { freq: 659.25, start: 0.10, dur: 0.11 },
-          { freq: 783.99, start: 0.20, dur: 0.13 },
-          { freq: 1046.50, start: 0.32, dur: 0.28 }
-        ];
+        const notes = isCheckout
+          ? [523.25, 659.25, 783.99, 1046.50]
+          : [523.25, 659.25, 783.99, 1046.50, 1318.51];
 
-        notes.forEach(n => {
+        notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
-          osc.frequency.setValueAtTime(n.freq, now + n.start);
+          const startTime = ctx.currentTime + idx * 0.085;
+          const duration = idx === notes.length - 1 ? 0.35 : 0.14;
 
-          gain.gain.setValueAtTime(0.001, now + n.start);
-          gain.gain.exponentialRampToValueAtTime(0.28, now + n.start + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+          osc.frequency.setValueAtTime(freq, startTime);
+          gain.gain.setValueAtTime(0.001, startTime);
+          gain.gain.exponentialRampToValueAtTime(0.22, startTime + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
 
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + n.start);
-          osc.stop(now + n.start + n.dur + 0.02);
+          osc.start(startTime);
+          osc.stop(startTime + duration + 0.02);
         });
       } catch (e) {}
+    }
+
+    function formatNameForSpeech(fullName) {
+      if (!fullName) return '';
+      let clean = String(fullName).split(',')[0].trim();
+      clean = clean.replace(/^(Drs\.|Dra\.|Dr\.|Ir\.|H\.|Hj\.|Prof\.|Tgk\.)\s+/gi, '');
+      return clean.trim();
     }
 
     function announceCommentatorVoice(nama, tipeScan = 'masuk', statusKet = 'Hadir') {
       if (!isCommentatorVoiceEnabled) return;
 
-      // Bunyikan fanfare kemenangan terlebih dahulu
-      playCelebrationFanfare();
+      const isCheckout = tipeScan === 'pulang';
+      playCommentatorFanfare(isCheckout);
 
       if (!('speechSynthesis' in window)) return;
 
-      const namaPanggilan = cleanNameForCommentator(nama);
-      let kalimat = '';
+      const spokenName = formatNameForSpeech(nama);
+      let kalimatKomentator = '';
 
-      if (tipeScan === 'pulang') {
-        kalimat = `Hore! ${namaPanggilan} telah absen pulang! Terima kasih dan hati-hati di jalan!`;
+      if (isCheckout) {
+        kalimatKomentator = `Hore! ${spokenName} telah absen pulang! Terima kasih dan hati-hati di jalan!`;
       } else if (statusKet === 'Terlambat') {
-        kalimat = `Hore! ${namaPanggilan} telah absen masuk! Selamat beraktivitas!`;
+        kalimatKomentator = `Hore! ${spokenName} telah absen masuk! Semangat beraktivitas hari ini!`;
       } else {
-        kalimat = `Hore! ${namaPanggilan} telah absen masuk tepat waktu! Mantap!`;
+        kalimatKomentator = `Hore! ${spokenName} telah absen masuk tepat waktu! Mantap!`;
       }
 
       const indicator = document.getElementById('voice-speaking-indicator');
@@ -1407,12 +1426,15 @@
       setTimeout(() => {
         try {
           window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(kalimat);
-          utterance.lang = 'id-ID';
-          if (preferredIndonesianVoice) {
-            utterance.voice = preferredIndonesianVoice;
+          const utterance = new SpeechSynthesisUtterance(kalimatKomentator);
+          const idVoice = cachedIndonesianVoice || loadIndonesianSpeechVoice();
+          if (idVoice) {
+            utterance.voice = idVoice;
+            utterance.lang = idVoice.lang;
+          } else {
+            utterance.lang = 'id-ID';
           }
-          // Gaya bicara komentator yang semangat, jelas, dan lantang
+
           utterance.rate = 1.06;
           utterance.pitch = 1.18;
           utterance.volume = 1.0;
@@ -1438,39 +1460,9 @@
 
           window.speechSynthesis.speak(utterance);
         } catch (err) {
-          console.warn("Speech synthesis error:", err);
+          console.warn("TTS error:", err);
         }
       }, 360);
-    }
-
-    function updateVoiceButtonUI() {
-      const btn = document.getElementById('btn-toggle-voice');
-      const icon = document.getElementById('icon-voice-status');
-      const text = document.getElementById('text-voice-status');
-      if (!btn || !icon || !text) return;
-
-      if (isCommentatorVoiceEnabled) {
-        btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 transition';
-        icon.className = 'fa-solid fa-volume-high';
-        text.textContent = 'Suara On';
-      } else {
-        btn.className = 'px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
-        icon.className = 'fa-solid fa-volume-xmark';
-        text.textContent = 'Suara Off';
-      }
-    }
-
-    function toggleCommentatorVoice() {
-      isCommentatorVoiceEnabled = !isCommentatorVoiceEnabled;
-      updateVoiceButtonUI();
-      if (isCommentatorVoiceEnabled) {
-        unlockAudioAndSpeechEngine();
-        showToast("Suara Komentator Absensi diaktifkan!", "success");
-        announceCommentatorVoice("Dodi Kurniawan", "masuk", "Hadir");
-      } else {
-        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        showToast("Suara Komentator dimatikan.", "info");
-      }
     }
 
     function testCommentatorVoice() {
@@ -1482,8 +1474,6 @@
       showToast("Menguji suara komentator absensi...", "info");
       announceCommentatorVoice("Dodi Kurniawan", "masuk", "Hadir");
     }
-
-    let dummyAdmin = { user: "admin", pass: "admin2026" };
 
     function exportLocalBackup() {
       const dataStr = JSON.stringify({
@@ -1509,7 +1499,7 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.pegawai)) {
-            showToast("Mengunggah data cadangan ke Google Drive & Spreadsheet...", "info");
+            showToast("Mengunggah data biometrik ke Google Drive & Spreadsheet...", "info");
             for (const p of parsed.pegawai) {
               if (p.descriptor && p.descriptor !== '[]') {
                 await callBackendGAS({
@@ -1523,12 +1513,12 @@
             }
             await fetchPegawaiData();
             await syncAttendanceData();
-            showToast("Data biometrik berhasil dipulihkan ke Google Drive & Spreadsheet!", "success");
+            showToast("Data biometrik berhasil dipulihkan ke Google Drive!", "success");
           } else {
             showToast("Format file cadangan tidak valid.", "error");
           }
         } catch (err) {
-          showToast("Gagal memulihkan data ke server: " + err.message, "error");
+          showToast("Gagal memulihkan file: " + err.message, "error");
         }
       };
       reader.readAsText(file);
@@ -1635,25 +1625,61 @@
       }
     }
 
-    function handleUnlockKiosk(e) {
+    async function handleUnlockKiosk(e) {
       e.preventDefault();
       const inputVal = (document.getElementById('input-unlock-pin').value || '').trim();
-      const validPin = (runtimeSettings.app_kiosk_pin || dummyAdmin.pass || 'admin2026').trim();
+      if (!inputVal) return;
 
-      if (inputVal === validPin || inputVal === dummyAdmin.pass) {
-        isKioskLocked = false;
-        closeUnlockPinModal();
-        applyKioskLockUI();
-        showToast("Menu Admin dibuka! Klik 'Kunci Kembali' setelah selesai.", "success");
-      } else {
-        showToast("PIN Admin salah! Layar tetap terkunci.", "error");
+      const btn = document.getElementById('btn-submit-unlock-pin');
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Memeriksa...';
+      }
+
+      try {
+        let isAuthorized = false;
+
+        // 1. Verifikasi PIN langsung ke backend Google Apps Script (tidak ada PIN hardcoded di frontend)
+        try {
+          const pinRes = await callBackendGAS({ action: 'verifyPin', pin: inputVal });
+          if (pinRes && pinRes.status === 'success') {
+            isAuthorized = true;
+          } else if (pinRes && pinRes.status === 'error' && String(pinRes.message || '').toLowerCase().includes('action')) {
+            const loginRes = await callBackendGAS({ action: 'loginAdmin', user: 'admin', pass: inputVal });
+            if (loginRes && loginRes.status === 'success') {
+              isAuthorized = true;
+            }
+          }
+        } catch (serverErr) {
+          console.warn("Verifikasi PIN server:", serverErr);
+        }
+
+        // 2. Cek kecocokan terhadap app_kiosk_pin yang dimuat dinamis dari Google Spreadsheet
+        const serverConfiguredPin = (runtimeSettings.app_kiosk_pin || '').trim();
+        if (!isAuthorized && serverConfiguredPin !== '' && inputVal === serverConfiguredPin) {
+          isAuthorized = true;
+        }
+
+        if (isAuthorized) {
+          isKioskLocked = false;
+          closeUnlockPinModal();
+          applyKioskLockUI();
+          showToast("Menu Admin dibuka! Klik 'Kunci Kembali' setelah selesai.", "success");
+        } else {
+          showToast("PIN Admin salah atau ditolak server! Layar tetap terkunci.", "error");
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = '<i class="fa-solid fa-unlock mr-1"></i> Buka Kunci';
+        }
       }
     }
 
     function applySettingsToUI() {
       const getVal = (k, def) => (runtimeSettings[k] !== undefined && runtimeSettings[k] !== '') ? runtimeSettings[k] : def;
       const nama = getVal('app_nama_lembaga', 'SMK NEGERI 1 SINGKIL UTARA');
-      const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
+      const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Kedipan Mata & Gerakan Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
       const logo = getVal('app_logo_url', '');
       const alamat = getVal('app_alamat', 'Jl. Singkil - Subulussalam, Kec. Singkil Utara, Kab. Aceh Singkil');
       const tempatTtd = getVal('app_tempat_ttd', 'Aceh Singkil');
@@ -1663,7 +1689,6 @@
       const idNAtasan = getVal('app_nomor_id_atasan', '19800528 200604 2 004');
       const jamMasuk = getVal('app_jam_masuk', '07:30');
       const jamPulang = getVal('app_jam_pulang', '14:00');
-      const kioskPin = getVal('app_kiosk_pin', 'admin2026');
       const rawGpsEnabled = String(getVal('app_gps_enabled', 'false')).toLowerCase();
       const gpsEnabled = rawGpsEnabled === 'true' || rawGpsEnabled === '1';
       const gpsLat = getVal('app_gps_lat', '2.336400');
@@ -1690,7 +1715,7 @@
       document.getElementById('set-jam-masuk').value = jamMasuk;
       document.getElementById('set-jam-pulang').value = jamPulang;
       const elKioskPin = document.getElementById('set-kiosk-pin');
-      if (elKioskPin) elKioskPin.value = kioskPin;
+      if (elKioskPin) elKioskPin.value = '';
 
       const elGpsEn = document.getElementById('set-gps-enabled');
       if (elGpsEn) elGpsEn.checked = gpsEnabled;
@@ -1721,6 +1746,7 @@
       const nama = document.getElementById('set-nama').value.trim();
       if (!nama) return showToast("Nama lembaga wajib diisi.", "error");
 
+      const newPinInput = (document.getElementById('set-kiosk-pin').value || '').trim();
       const settingsData = {
         app_nama_lembaga: nama,
         app_profil_singkat: document.getElementById('set-profil').value.trim(),
@@ -1733,12 +1759,18 @@
         app_nomor_id_atasan: document.getElementById('set-nomor-id-atasan').value.trim(),
         app_jam_masuk: document.getElementById('set-jam-masuk').value || '07:30',
         app_jam_pulang: document.getElementById('set-jam-pulang').value || '14:00',
-        app_kiosk_pin: (document.getElementById('set-kiosk-pin').value || '').trim() || 'admin2026',
         app_gps_enabled: document.getElementById('set-gps-enabled').checked ? 'true' : 'false',
         app_gps_lat: document.getElementById('set-gps-lat').value.trim(),
         app_gps_lng: document.getElementById('set-gps-lng').value.trim(),
         app_gps_radius: document.getElementById('set-gps-radius').value.trim() || '100'
       };
+
+      if (newPinInput !== '') {
+        if (newPinInput.length < 6) {
+          return showToast("PIN Admin baru minimal 6 karakter demi keamanan!", "error");
+        }
+        settingsData.app_kiosk_pin = newPinInput;
+      }
 
       if (settingsData.app_gps_enabled === 'true') {
         const latNum = parseFloat(settingsData.app_gps_lat);
@@ -1753,11 +1785,11 @@
 
       const btn = document.getElementById('btn-save-settings');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Spreadsheet...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Google Spreadsheet...';
       try {
         const result = await callBackendGAS({ action: 'saveSettings', data: settingsData });
         if (result.status === 'success') {
-          showToast("Pengaturan berhasil disimpan langsung ke Google Spreadsheet!", "success");
+          showToast("Pengaturan berhasil disimpan ke Google Spreadsheet!", "success");
         } else {
           throw new Error(result.message);
         }
@@ -1770,14 +1802,14 @@
     }
 
     // =========================================================
-    // INISIALISASI MODEL FACE-API (LANGSUNG BUKA KIOSK TERKUNCI)
+    // INISIALISASI MODEL FACE-API (100% CLOUD & KIOSK TERKUNCI)
     // =========================================================
     window.onload = async () => {
-      initSpeechVoices();
-      updateVoiceButtonUI();
       isKioskLocked = true;
       updateConnectionBadgeUI();
       applyKioskLockUI();
+      updateVoiceButtonUI();
+      loadIndonesianSpeechVoice();
 
       await loadSettings();
       startLiveClock();
@@ -1797,7 +1829,6 @@
         ]);
 
         document.getElementById('loading-overlay').style.display = 'none';
-
         navigate('admin');
       } catch (error) {
         console.error(error);
@@ -1809,12 +1840,36 @@
     // =========================================================
     // PENGATURAN SERVER, LAYAR PENUH, TANGGAL, JAM & NAVIGASI
     // =========================================================
+    async function syncServerClock() {
+      try {
+        const res = await fetch(getActiveGasUrl(), { method: 'HEAD', cache: 'no-store' });
+        const dateHeader = res.headers.get('date');
+        if (dateHeader) {
+          const serverMs = new Date(dateHeader).getTime();
+          if (!isNaN(serverMs)) {
+            serverTimeOffsetMs = serverMs - Date.now();
+          }
+        }
+      } catch (e) {
+        // Server GAS tetap akan menimpa waktu resmi di sisi backend
+      }
+    }
+
+    function getTrustedNow() {
+      return new Date(Date.now() + serverTimeOffsetMs);
+    }
+
     async function loadSettings() {
       applySettingsToUI();
+      await syncServerClock();
       try {
         const result = await callBackendGAS({ action: 'getSettings' });
         if (result.status === 'success' && result.data) {
           runtimeSettings = { ...runtimeSettings, ...result.data };
+          if (result.serverTimestamp) {
+            const srvMs = new Date(result.serverTimestamp).getTime();
+            if (!isNaN(srvMs)) serverTimeOffsetMs = srvMs - Date.now();
+          }
           applySettingsToUI();
         }
       } catch (err) {
@@ -1841,7 +1896,7 @@
     }
 
     function getTodayIsoDate() {
-      const now = new Date();
+      const now = getTrustedNow();
       const y = now.getFullYear();
       const m = String(now.getMonth() + 1).padStart(2, '0');
       const d = String(now.getDate()).padStart(2, '0');
@@ -1849,7 +1904,7 @@
     }
 
     function getCurrentTimeHHMMSS() {
-      return new Date().toLocaleTimeString('id-ID', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
+      return getTrustedNow().toLocaleTimeString('id-ID', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).replace(/\./g, ':');
     }
 
     function evaluateArrivalStatus(timeStr) {
@@ -1892,7 +1947,7 @@
 
     function startLiveClock() {
       const update = () => {
-        const now = new Date();
+        const now = getTrustedNow();
         const clockEl = document.getElementById('live-clock');
         const dateEl = document.getElementById('live-date');
         if (clockEl) clockEl.textContent = getCurrentTimeHHMMSS() + ' WIB';
@@ -1908,8 +1963,7 @@
       stopCamera('reg');
       stopCamera('kiosk');
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      const targetView = document.getElementById(`view-${viewId}`);
-      if (targetView) targetView.classList.add('active');
+      document.getElementById(`view-${viewId}`).classList.add('active');
       if (viewId === 'admin') {
         switchAdminTab('scanner');
         fetchPegawaiData().then(() => syncAttendanceData());
@@ -2113,7 +2167,7 @@
     }
 
     // =========================================================
-    // AUTENTIKASI ADMIN
+    // AUTENTIKASI ADMIN (100% VERIFIKASI SERVER GAS)
     // =========================================================
     async function handleLogin(e) {
       e.preventDefault();
@@ -2121,15 +2175,17 @@
       const pass = document.getElementById('login-pass').value.trim();
       const btn = document.getElementById('btn-login');
       btn.disabled = true;
-      btn.textContent = "Memverifikasi...";
+      btn.textContent = "Memverifikasi ke Server...";
 
       try {
         const result = await callBackendGAS({ action: 'loginAdmin', user, pass });
         if (result.status === 'success') {
+          isKioskLocked = false;
+          applyKioskLockUI();
           showToast("Berhasil masuk ke sistem.", "success");
           navigate('admin');
         } else {
-          throw new Error(result.message);
+          throw new Error(result.message || "Username atau Password salah!");
         }
       } catch (err) {
         showToast(err.message, "error");
@@ -2140,6 +2196,8 @@
     }
 
     function logout() {
+      isKioskLocked = true;
+      applyKioskLockUI();
       stopCamera('kiosk');
       stopCamera('reg');
       navigate('landing');
@@ -2333,53 +2391,6 @@
       startKioskScanner('front-phone');
     }
 
-    async function handleNativePhoneCameraCapture(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-
-      const objectUrl = URL.createObjectURL(file);
-      const tempImg = new Image();
-      tempImg.onload = async () => {
-        try {
-          if (labeledDescriptors.length === 0) await fetchPegawaiData();
-          const validDescriptors = labeledDescriptors.filter(ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128);
-          if (validDescriptors.length === 0) {
-            throw new Error("Belum ada data wajah terdaftar di sistem.");
-          }
-
-          const detection = await faceapi
-            .detectSingleFace(tempImg, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
-            .withFaceLandmarks()
-            .withFaceDescriptor();
-
-          if (!detection) {
-            throw new Error("Wajah tidak terdeteksi jelas. Silakan ulangi dengan pencahayaan cukup.");
-          }
-
-          const matcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
-          const match = matcher.findBestMatch(detection.descriptor);
-          if (match.label === 'unknown') {
-            throw new Error("Wajah tidak dikenali dalam database biometrik.");
-          }
-
-          const nama = match.label;
-          const todayIso = getTodayIsoDate();
-          const nowTime = getCurrentTimeHHMMSS();
-          const existingToday = cachedAbsensi.find(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
-          const isCheckoutMode = kioskSessionMode === 'pulang' || (kioskSessionMode === 'auto' && existingToday && isAfterCheckoutTime(nowTime));
-
-          await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
-        } catch (err) {
-          showToast(err.message, "error");
-        } finally {
-          URL.revokeObjectURL(objectUrl);
-          tempImg.src = '';
-          event.target.value = '';
-        }
-      };
-      tempImg.src = objectUrl;
-    }
-
     function updateLivenessBanner(text, state = 'idle') {
       const textEl = document.getElementById('liveness-instruction');
       const badgeEl = document.getElementById('liveness-progress-badge');
@@ -2406,8 +2417,23 @@
     }
 
     // =========================================================
-    // PEMINDAI WAJAH KIOSK (LANGSUNG DETEKSI MASUK & PULANG)
+    // PEMINDAI WAJAH KIOSK (ANTI-FOTO LIVENESS EAR + GERAK KEPALA)
     // =========================================================
+    function computeEyeAspectRatio(eyePoints) {
+      if (!eyePoints || eyePoints.length < 6) return 0.3;
+      const dist = (p1, p2) => Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      const v1 = dist(eyePoints[1], eyePoints[5]);
+      const v2 = dist(eyePoints[2], eyePoints[4]);
+      const h = dist(eyePoints[0], eyePoints[3]);
+      return h > 0 ? (v1 + v2) / (2.0 * h) : 0.3;
+    }
+
+    function computeAverageEAR(landmarks) {
+      const leftEAR = computeEyeAspectRatio(landmarks.getLeftEye());
+      const rightEAR = computeEyeAspectRatio(landmarks.getRightEye());
+      return (leftEAR + rightEAR) / 2.0;
+    }
+
     async function startKioskScanner(camVariant = 'default') {
       unlockAudioAndSpeechEngine();
       stopCamera('kiosk');
@@ -2539,25 +2565,51 @@
               return;
             }
 
+            const currentEAR = computeAverageEAR(primary.landmarks);
+            const nose = primary.landmarks.getNose()[0];
+
             if (!livenessTracker[nama]) {
               livenessTracker[nama] = {
                 frames: 1,
-                baseNoseX: primary.landmarks.getNose()[0].x,
-                baseNoseY: primary.landmarks.getNose()[0].y
+                baseNoseX: nose.x,
+                baseNoseY: nose.y,
+                maxEAR: currentEAR,
+                minEAR: currentEAR,
+                blinkDetected: false,
+                headMoved: false
               };
               new faceapi.draw.DrawBox(mirroredBox, {
-                label: `${nama} - Mengenali wajah...`,
+                label: `${nama} - Kedipkan Mata / Gerakkan Kepala...`,
                 boxColor: '#3b82f6'
               }).draw(canvas);
-              updateLivenessBanner(`Mengenali ${nama}...`, 'challenge');
+              updateLivenessBanner(`Halo ${nama}, silakan berkedip atau anggukkan kepala untuk verifikasi...`, 'challenge');
               return;
             }
 
-            const nose = primary.landmarks.getNose()[0];
-            const deltaMove = Math.hypot(nose.x - livenessTracker[nama].baseNoseX, nose.y - livenessTracker[nama].baseNoseY);
-            livenessTracker[nama].frames += 1;
+            const tracker = livenessTracker[nama];
+            tracker.frames += 1;
+            tracker.maxEAR = Math.max(tracker.maxEAR, currentEAR);
+            tracker.minEAR = Math.min(tracker.minEAR, currentEAR);
 
-            if (livenessTracker[nama].frames >= 2 && deltaMove >= 0.4) {
+            // Deteksi kedipan mata asli (penurunan rasio aspek mata >= 0.045 dari bukaan normal)
+            if ((tracker.maxEAR - tracker.minEAR) >= 0.045 || currentEAR < 0.23) {
+              tracker.blinkDetected = true;
+            }
+
+            // Deteksi pergerakan kepala nyata (>= 6 piksel, menolak getaran tangan kecil pada foto HP)
+            const deltaMove = Math.hypot(nose.x - tracker.baseNoseX, nose.y - tracker.baseNoseY);
+            if (deltaMove >= 6.0) {
+              tracker.headMoved = true;
+            }
+
+            // Timeout reset jika terlalu lama diam (15 frame = 6 detik)
+            if (tracker.frames > 15 && !tracker.blinkDetected && !tracker.headMoved) {
+              delete livenessTracker[nama];
+              updateLivenessBanner(`Verifikasi wajah statis ditolak! Wajah asli harus berkedip/bergerak.`, 'warning');
+              return;
+            }
+
+            if (tracker.frames >= 3 && (tracker.blinkDetected || tracker.headMoved)) {
               delete livenessTracker[nama];
               new faceapi.draw.DrawBox(mirroredBox, {
                 label: `${nama} - TERVERIFIKASI!`,
@@ -2570,9 +2622,10 @@
               await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
             } else {
               new faceapi.draw.DrawBox(mirroredBox, {
-                label: `${nama} - Memverifikasi...`,
+                label: `${nama} - Silakan Berkedip / Angguk...`,
                 boxColor: '#f59e0b'
               }).draw(canvas);
+              updateLivenessBanner(`Anti-Foto Aktif: ${nama}, mohon kedipkan mata sekali...`, 'challenge');
             }
           } catch (err) {
             console.error("Scanner loop error:", err);
@@ -2602,6 +2655,7 @@
       if (cooldownMap[coolKey] && (now - cooldownMap[coolKey] < 6000)) return;
       cooldownMap[coolKey] = now;
 
+      await syncServerClock();
       const todayIso = getTodayIsoDate();
       const timeStr = getCurrentTimeHHMMSS();
       const person = cachedPegawai.find(p => p.nama.toLowerCase() === nama.toLowerCase()) || { identitas: '-', kategori: 'Guru' };
@@ -2612,7 +2666,8 @@
         record = {
           ...cachedAbsensi[existingIdx],
           waktuPulang: timeStr,
-          tipeScan: 'pulang'
+          tipeScan: 'pulang',
+          useServerTime: true
         };
       } else if (tipeScan === 'pulang' && existingIdx < 0) {
         record = {
@@ -2624,7 +2679,8 @@
           kategori: person.kategori || 'Guru',
           ket: 'Hadir',
           metode: 'Face Biometric AI',
-          tipeScan: 'pulang'
+          tipeScan: 'pulang',
+          useServerTime: true
         };
       } else {
         const statusKehadiran = evaluateArrivalStatus(timeStr);
@@ -2637,7 +2693,8 @@
           kategori: person.kategori || 'Guru',
           ket: statusKehadiran,
           metode: 'Face Biometric AI',
-          tipeScan: 'masuk'
+          tipeScan: 'masuk',
+          useServerTime: true
         };
       }
 
@@ -2658,7 +2715,15 @@
       renderTodayKioskLog();
 
       try {
-        await callBackendGAS({ action: 'recordAbsen', ...record });
+        const srvRes = await callBackendGAS({ action: 'recordAbsen', ...record });
+        if (srvRes && srvRes.status === 'success' && srvRes.serverTime) {
+          const idxUpdate = cachedAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
+          if (idxUpdate >= 0) {
+            if (tipeScan === 'pulang') cachedAbsensi[idxUpdate].waktuPulang = srvRes.serverTime;
+            else cachedAbsensi[idxUpdate].waktu = srvRes.serverTime;
+            renderTodayKioskLog();
+          }
+        }
       } catch (err) {
         showToast("Gagal mengirim absen ke Google Spreadsheet: " + err.message, "error");
       }
@@ -2883,7 +2948,7 @@
     }
 
     // =========================================================
-    // REGISTRASI BIOMETRIK WAJAH (100% KE GOOGLE DRIVE & SPREADSHEET)
+    // REGISTRASI BIOMETRIK WAJAH (100% GOOGLE DRIVE & SPREADSHEET)
     // =========================================================
     function populateRegisterPresetDropdown() {
       const select = document.getElementById('reg-preset-select');
@@ -2923,7 +2988,7 @@
 
       const btn = document.getElementById('btn-rekam');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengekstrak Vektor & Mengunggah ke Drive...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan Vektor ke Google Drive...';
 
       try {
         const detections = await faceapi
@@ -2943,7 +3008,7 @@
 
         const result = await callBackendGAS({ action: 'registerFace', nama, identitas, kategori, descriptor: descriptorJson });
         if (result.status === 'success') {
-          showToast(result.message || `Vektor wajah ${nama} tersimpan ke Google Drive & Spreadsheet!`, "success");
+          showToast(result.message || `Vektor wajah ${nama} tersimpan di Google Drive & Spreadsheet.`, "success");
           resetRegForm();
         } else {
           throw new Error(result.message);
@@ -3022,7 +3087,7 @@
         const result = await callBackendGAS({ action: 'recordAbsen', ...record });
         if (result.status === 'success') {
           await syncAttendanceData();
-          showToast(result.message || `Status "${ket}" untuk ${nama} tersimpan ke Google Spreadsheet.`, "success");
+          showToast(result.message || `Status "${ket}" untuk ${nama} disimpan ke Spreadsheet.`, "success");
         } else {
           throw new Error(result.message);
         }
@@ -3035,7 +3100,7 @@
     }
 
     // =========================================================
-    // DATABASE BIOMETRIK & SINKRONISASI DATA (100% CLOUD GAS)
+    // DATABASE BIOMETRIK & SINKRONISASI DATA (GOOGLE DRIVE / SHEETS)
     // =========================================================
     async function fetchPegawaiData() {
       const tbody = document.getElementById('table-pegawai');
@@ -3060,7 +3125,7 @@
 
         if (tbody) {
           if (cachedPegawai.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data terdaftar di Google Drive & Spreadsheet.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data terdaftar di Google Spreadsheet.</td></tr>';
           } else {
             tbody.innerHTML = cachedPegawai.map(p => {
               let hasBio = false;
@@ -3070,7 +3135,7 @@
               } catch (e) {}
 
               const bioBadge = hasBio
-                ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Vektor 128D (Cloud Drive)</span>'
+                ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Vektor 128D (Drive)</span>'
                 : '<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold">Belum Rekam Wajah</span>';
 
               return `
@@ -3090,7 +3155,7 @@
           }
         }
       } catch (err) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-red-500">Gagal memuat data dari Google Drive & Spreadsheet.</td></tr>';
+        if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="p-6 text-center text-red-500">Gagal memuat data dari Google Spreadsheet: ${err.message}</td></tr>`;
       }
     }
 
@@ -3108,7 +3173,7 @@
               throw new Error(result.message);
             }
           } catch (err) {
-            showToast("Gagal menghapus data: " + err.message, "error");
+            showToast("Gagal menghapus: " + err.message, "error");
           }
         }
       );
@@ -3125,7 +3190,7 @@
         }
         renderTodayKioskLog();
       } catch (err) {
-        console.error("Gagal sinkronisasi absensi dari Spreadsheet:", err);
+        console.error(err);
       }
     }
 
@@ -3335,7 +3400,7 @@
       });
 
       const finalY = doc.lastAutoTable.finalY + 12;
-      const tglCetak = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      const tglCetak = getTrustedNow().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
       doc.setFontSize(9.5);
       doc.text(`${tempatTtd}, ${tglCetak}`, 135, finalY);
       doc.text(jAtasan, 135, finalY + 5);
