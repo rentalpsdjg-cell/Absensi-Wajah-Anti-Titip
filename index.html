@@ -151,6 +151,22 @@
     body.kiosk-locked .kiosk-camera-frame {
       max-height: 68vh;
     }
+
+    /* Animasi Gelombang Suara Komentator */
+    @keyframes soundWave {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1.2); }
+    }
+    .voice-bar {
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background-color: #34d399;
+      border-radius: 9999px;
+      animation: soundWave 0.6s ease-in-out infinite;
+    }
+    .voice-bar:nth-child(2) { animation-delay: 0.15s; }
+    .voice-bar:nth-child(3) { animation-delay: 0.3s; }
   </style>
 </head>
 <body>
@@ -485,6 +501,11 @@
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <!-- Tombol Suara Komentator (Aktif / Bisukan + Tes Suara) -->
+          <button type="button" id="btn-toggle-voice" onclick="toggleCommentatorVoice()" title="Aktifkan / Matikan Suara Komentator" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 transition">
+            <i id="icon-voice-status" class="fa-solid fa-volume-high"></i>
+            <span id="text-voice-status" class="hidden sm:inline">Suara On</span>
+          </button>
           <button type="button" id="btn-toggle-kiosk-lock" onclick="toggleKioskLock()" title="Kunci Kembali Menu Admin" class="hidden px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white border border-emerald-700 text-xs font-extrabold flex items-center gap-1.5 transition shadow-2xs">
             <i id="icon-kiosk-lock" class="fa-solid fa-lock"></i>
             <span id="text-kiosk-lock">Kunci Kembali</span>
@@ -548,10 +569,13 @@
                     Pemindai Wajah Anti-Titip (Liveness AI)
                   </h2>
                   <p class="text-xs text-slate-500 mt-0.5">
-                    Otomatis mencatat <strong>Absen Masuk & Pulang</strong> saat wajah dikenali. <strong>Tidak ada gambar yang disimpan.</strong>
+                    Otomatis mencatat <strong>Absen Masuk & Pulang</strong> disertai <strong>Suara Komentator</strong> saat wajah dikenali.
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="testCommentatorVoice()" class="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-extrabold flex items-center gap-1.5 transition">
+                    <i class="fa-solid fa-bullhorn text-amber-600"></i> Tes Suara
+                  </button>
                   <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
                     Masuk: <span id="badge-jam-masuk">07:30</span> | Pulang: <span id="badge-jam-pulang">14:00</span>
                   </span>
@@ -612,18 +636,24 @@
                     </div>
                   </div>
 
-                  <!-- Banner Status Pemindaian -->
+                  <!-- Banner Status Pemindaian & Komentator Suara -->
                   <div id="liveness-prompt-box" class="w-full mb-3 p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between gap-3 shadow-md">
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
                       <div id="liveness-icon-box" class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0">
                         <i class="fa-solid fa-face-smile"></i>
                       </div>
-                      <div>
+                      <div class="min-w-0">
                         <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Status Pemindai Biometrik</p>
-                        <p id="liveness-instruction" class="text-sm font-extrabold text-emerald-300">
+                        <p id="liveness-instruction" class="text-sm font-extrabold text-emerald-300 truncate">
                           Tekan "Mulai Scanner" atau "Kamera HP" untuk absensi
                         </p>
                       </div>
+                    </div>
+                    <div id="voice-speaking-indicator" class="hidden items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold shrink-0">
+                      <span class="voice-bar"></span>
+                      <span class="voice-bar"></span>
+                      <span class="voice-bar"></span>
+                      <span class="ml-1">Komentator</span>
                     </div>
                     <div id="liveness-progress-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
                       Memverifikasi
@@ -1251,13 +1281,191 @@
     let confirmCallback = null;
     let kioskSessionMode = 'auto';
     let lastKnownGps = null;
-    // Selalu mulai dalam keadaan terkunci pada Mode Kiosk setiap kali halaman dibuka
     let isKioskLocked = true;
     let secretTapCount = 0;
     let secretTapTimer = null;
+    let isCommentatorVoiceEnabled = localStorage.getItem('app_voice_enabled') !== 'false';
+    let preferredIndonesianVoice = null;
 
     const cooldownMap = {};
     const livenessTracker = {};
+
+    // =========================================================
+    // MESIN SUARA KOMENTATOR ANTUSIAS (BAHASA INDONESIA + FANFARE)
+    // =========================================================
+    function initSpeechVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const pickVoice = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        preferredIndonesianVoice =
+          voices.find(v => v.lang && v.lang.toLowerCase().includes('id-id')) ||
+          voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id')) ||
+          voices.find(v => v.name && v.name.toLowerCase().includes('indonesia')) ||
+          null;
+      };
+      pickVoice();
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function unlockAudioAndSpeechEngine() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') ctx.resume();
+        }
+      } catch (e) {}
+
+      if ('speechSynthesis' in window) {
+        try {
+          window.speechSynthesis.getVoices();
+        } catch (e) {}
+      }
+    }
+
+    function cleanNameForCommentator(fullName) {
+      if (!fullName) return '';
+      // Ambil bagian sebelum koma pertama (menghilangkan gelar seperti S.Kom., S.Pd., M.Eng., dll.)
+      let clean = String(fullName).split(',')[0].trim();
+      // Hapus gelar depan umum jika ada
+      clean = clean.replace(/^(Drs?\.|Ir\.|Prof\.|H\.|Hj\.)\s+/gi, '').trim();
+      return clean || fullName;
+    }
+
+    function playCelebrationFanfare() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+
+        // Nada terompet/fanfare ceria (C5 - E5 - G5 - C6)
+        const notes = [
+          { freq: 523.25, start: 0.00, dur: 0.11 },
+          { freq: 659.25, start: 0.10, dur: 0.11 },
+          { freq: 783.99, start: 0.20, dur: 0.13 },
+          { freq: 1046.50, start: 0.32, dur: 0.28 }
+        ];
+
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(n.freq, now + n.start);
+
+          gain.gain.setValueAtTime(0.001, now + n.start);
+          gain.gain.exponentialRampToValueAtTime(0.28, now + n.start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + n.start + n.dur);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.start);
+          osc.stop(now + n.start + n.dur + 0.02);
+        });
+      } catch (e) {}
+    }
+
+    function announceCommentatorVoice(nama, tipeScan = 'masuk', statusKet = 'Hadir') {
+      if (!isCommentatorVoiceEnabled) return;
+
+      // Bunyikan fanfare kemenangan terlebih dahulu
+      playCelebrationFanfare();
+
+      if (!('speechSynthesis' in window)) return;
+
+      const namaPanggilan = cleanNameForCommentator(nama);
+      let kalimat = '';
+
+      if (tipeScan === 'pulang') {
+        kalimat = `Hore! ${namaPanggilan} telah absen pulang! Terima kasih dan hati-hati di jalan!`;
+      } else if (statusKet === 'Terlambat') {
+        kalimat = `Hore! ${namaPanggilan} telah absen masuk! Selamat beraktivitas!`;
+      } else {
+        kalimat = `Hore! ${namaPanggilan} telah absen masuk tepat waktu! Mantap!`;
+      }
+
+      const indicator = document.getElementById('voice-speaking-indicator');
+
+      setTimeout(() => {
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(kalimat);
+          utterance.lang = 'id-ID';
+          if (preferredIndonesianVoice) {
+            utterance.voice = preferredIndonesianVoice;
+          }
+          // Gaya bicara komentator yang semangat, jelas, dan lantang
+          utterance.rate = 1.06;
+          utterance.pitch = 1.18;
+          utterance.volume = 1.0;
+
+          utterance.onstart = () => {
+            if (indicator) {
+              indicator.classList.remove('hidden');
+              indicator.classList.add('flex');
+            }
+          };
+          utterance.onend = () => {
+            if (indicator) {
+              indicator.classList.add('hidden');
+              indicator.classList.remove('flex');
+            }
+          };
+          utterance.onerror = () => {
+            if (indicator) {
+              indicator.classList.add('hidden');
+              indicator.classList.remove('flex');
+            }
+          };
+
+          window.speechSynthesis.speak(utterance);
+        } catch (err) {
+          console.warn("Speech synthesis error:", err);
+        }
+      }, 360);
+    }
+
+    function updateVoiceButtonUI() {
+      const btn = document.getElementById('btn-toggle-voice');
+      const icon = document.getElementById('icon-voice-status');
+      const text = document.getElementById('text-voice-status');
+      if (!btn || !icon || !text) return;
+
+      if (isCommentatorVoiceEnabled) {
+        btn.className = 'px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5 transition';
+        icon.className = 'fa-solid fa-volume-high';
+        text.textContent = 'Suara On';
+      } else {
+        btn.className = 'px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 border border-slate-200 text-xs font-bold flex items-center gap-1.5 transition';
+        icon.className = 'fa-solid fa-volume-xmark';
+        text.textContent = 'Suara Off';
+      }
+    }
+
+    function toggleCommentatorVoice() {
+      isCommentatorVoiceEnabled = !isCommentatorVoiceEnabled;
+      localStorage.setItem('app_voice_enabled', isCommentatorVoiceEnabled ? 'true' : 'false');
+      updateVoiceButtonUI();
+      if (isCommentatorVoiceEnabled) {
+        unlockAudioAndSpeechEngine();
+        showToast("Suara Komentator Absensi diaktifkan!", "success");
+        announceCommentatorVoice("Dodi Kurniawan", "masuk", "Hadir");
+      } else {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        showToast("Suara Komentator dimatikan.", "info");
+      }
+    }
+
+    function testCommentatorVoice() {
+      if (!isCommentatorVoiceEnabled) {
+        isCommentatorVoiceEnabled = true;
+        localStorage.setItem('app_voice_enabled', 'true');
+        updateVoiceButtonUI();
+      }
+      unlockAudioAndSpeechEngine();
+      showToast("Menguji suara komentator absensi...", "info");
+      announceCommentatorVoice("Dodi Kurniawan", "masuk", "Hadir");
+    }
 
     const DEFAULT_MASTER_PEGAWAI = [
       { id: 'BIO-01', identitas: '198005282006042004', nama: 'Sakinah, S.Pt', kategori: 'Guru', descriptor: '[]' },
@@ -1431,7 +1639,6 @@
       }
     }
 
-    // Ketuk Logo atau Nama Sekolah 5x untuk membuka prompt PIN Admin
     function handleSecretAdminTap() {
       if (!isKioskLocked) return;
       secretTapCount += 1;
@@ -1446,7 +1653,6 @@
       }
     }
 
-    // Pintasan keyboard Ctrl + Shift + A untuk membuka prompt PIN Admin di PC/Laptop
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
@@ -1634,6 +1840,8 @@
     // =========================================================
     window.onload = async () => {
       loadLocalStorageDB();
+      initSpeechVoices();
+      updateVoiceButtonUI();
       isKioskLocked = true;
       updateConnectionBadgeUI();
       applyKioskLockUI();
@@ -1657,7 +1865,6 @@
 
         document.getElementById('loading-overlay').style.display = 'none';
 
-        // Langsung masuk ke layar Kiosk Absensi yang sudah terkunci rapat
         localStorage.setItem('app_is_logged_in', 'true');
         navigate('admin');
       } catch (error) {
@@ -2203,7 +2410,7 @@
     }
 
     function triggerNativePhoneCamera() {
-      // Langsung aktifkan kamera depan HP secara live di layar (anti-galeri)
+      unlockAudioAndSpeechEngine();
       startKioskScanner('front-phone');
     }
 
@@ -2264,17 +2471,17 @@
       badgeEl.classList.add('hidden');
 
       if (state === 'challenge') {
-        textEl.className = 'text-sm font-extrabold text-amber-300';
+        textEl.className = 'text-sm font-extrabold text-amber-300 truncate';
         badgeEl.classList.remove('hidden');
         iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center text-lg shrink-0 animate-pulse';
       } else if (state === 'verified') {
-        textEl.className = 'text-sm font-extrabold text-emerald-300';
+        textEl.className = 'text-sm font-extrabold text-emerald-300 truncate';
         iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/30 text-emerald-300 border border-emerald-400 flex items-center justify-center text-lg shrink-0';
       } else if (state === 'warning') {
-        textEl.className = 'text-sm font-extrabold text-red-300';
+        textEl.className = 'text-sm font-extrabold text-red-300 truncate';
         iconBox.className = 'w-10 h-10 rounded-xl bg-red-500/20 text-red-300 border border-red-500/40 flex items-center justify-center text-lg shrink-0';
       } else {
-        textEl.className = 'text-sm font-extrabold text-emerald-300';
+        textEl.className = 'text-sm font-extrabold text-emerald-300 truncate';
         iconBox.className = 'w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-lg shrink-0';
       }
     }
@@ -2283,6 +2490,8 @@
     // PEMINDAI WAJAH KIOSK (LANGSUNG DETEKSI MASUK & PULANG)
     // =========================================================
     async function startKioskScanner(camVariant = 'default') {
+      // Buka kunci audio & suara komentator pada interaksi klik pengguna
+      unlockAudioAndSpeechEngine();
       stopCamera('kiosk');
 
       const gpsCfg = getGpsConfig();
@@ -2399,7 +2608,7 @@
                 label: `${nama} - Sudah Absen${infoPulang}`,
                 boxColor: '#10b981'
               }).draw(canvas);
-              updateLivenessBanner(`${nama} sudah tercatat hadir hari ini.`, 'verified');
+              updateLivenessBanner(`Hore! ${nama} sudah tercatat hadir hari ini.`, 'verified');
               return;
             }
 
@@ -2408,7 +2617,7 @@
                 label: `${nama} - Sudah Absen Pulang (${existingToday.waktuPulang})`,
                 boxColor: '#10b981'
               }).draw(canvas);
-              updateLivenessBanner(`${nama} sudah mencatat absen masuk & pulang hari ini.`, 'verified');
+              updateLivenessBanner(`Hore! ${nama} sudah absen masuk & pulang hari ini.`, 'verified');
               return;
             }
 
@@ -2437,7 +2646,7 @@
                 boxColor: '#10b981'
               }).draw(canvas);
               updateLivenessBanner(
-                isCheckoutMode ? `Absen Pulang ${nama} berhasil!` : `Absen Masuk ${nama} berhasil!`,
+                isCheckoutMode ? `Hore! ${nama} telah absen pulang!` : `Hore! ${nama} telah absen masuk!`,
                 'verified'
               );
               await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
@@ -2514,21 +2723,14 @@
         };
       }
 
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.14);
-      } catch (e) {}
+      // Bunyikan Suara Komentator + Efek Fanfare Kemenangan!
+      announceCommentatorVoice(nama, tipeScan, record.ket);
 
       if (tipeScan === 'pulang') {
-        showToast(`${nama} tercatat ABSEN PULANG pada ${timeStr} (Tanpa foto)`, "success");
+        showToast(`HORE! ${nama} telah ABSEN PULANG pada ${timeStr}`, "success");
       } else {
         showToast(
-          `${nama} tercatat ${record.ket.toUpperCase()} pada ${timeStr} (Tanpa foto)`,
+          `HORE! ${nama} telah ABSEN MASUK (${record.ket}) pada ${timeStr}`,
           record.ket === 'Terlambat' ? 'warning' : 'success'
         );
       }
