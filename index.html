@@ -69,6 +69,95 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
 
+    /* Mode Layar Penuh Khusus HP / APK WebView (?mode=kiosk) */
+    body.standalone-kiosk-mode {
+      background-color: #020617 !important;
+      overflow: hidden !important;
+    }
+    body.standalone-kiosk-mode #app-container {
+      background: #020617 !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+    }
+    body.standalone-kiosk-mode #view-admin header,
+    body.standalone-kiosk-mode #view-admin aside,
+    body.standalone-kiosk-mode .kiosk-header-bar,
+    body.standalone-kiosk-mode .kiosk-log-panel,
+    body.standalone-kiosk-mode .kiosk-privacy-note {
+      display: none !important;
+    }
+    body.standalone-kiosk-mode #view-admin main {
+      padding: 0 !important;
+      height: 100vh !important;
+      overflow: hidden !important;
+    }
+    body.standalone-kiosk-mode #admin-content-scanner > .glass-panel {
+      background: #020617 !important;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      height: 100vh !important;
+      box-shadow: none !important;
+    }
+    body.standalone-kiosk-mode .kiosk-grid-wrapper {
+      display: block !important;
+      height: 100vh !important;
+    }
+    body.standalone-kiosk-mode .kiosk-camera-col {
+      width: 100% !important;
+      height: 100vh !important;
+      position: relative !important;
+      justify-content: space-between !important;
+    }
+    body.standalone-kiosk-mode .kiosk-video-frame {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      aspect-ratio: auto !important;
+      z-index: 1 !important;
+    }
+    body.standalone-kiosk-mode .kiosk-top-controls {
+      position: fixed !important;
+      top: 12px !important;
+      left: 12px !important;
+      right: 12px !important;
+      max-width: none !important;
+      z-index: 20 !important;
+      background: rgba(15, 23, 42, 0.78) !important;
+      backdrop-filter: blur(12px) !important;
+      border-color: rgba(255, 255, 255, 0.15) !important;
+      color: #f8fafc !important;
+    }
+    body.standalone-kiosk-mode .kiosk-top-controls span,
+    body.standalone-kiosk-mode .kiosk-top-controls label {
+      color: #e2e8f0 !important;
+    }
+    body.standalone-kiosk-mode #liveness-prompt-box {
+      position: fixed !important;
+      bottom: 84px !important;
+      left: 12px !important;
+      right: 12px !important;
+      max-width: none !important;
+      margin: 0 !important;
+      z-index: 20 !important;
+      background: rgba(15, 23, 42, 0.85) !important;
+      backdrop-filter: blur(12px) !important;
+      border: 1px solid rgba(16, 185, 129, 0.35) !important;
+    }
+    body.standalone-kiosk-mode .kiosk-action-buttons {
+      position: fixed !important;
+      bottom: 16px !important;
+      left: 12px !important;
+      right: 12px !important;
+      max-width: none !important;
+      margin: 0 !important;
+      z-index: 20 !important;
+    }
+
     #toast-container {
       position: fixed;
       top: 18px;
@@ -150,6 +239,45 @@
     <!-- Container Notifikasi Toast -->
     <div id="toast-container"></div>
 
+    <!-- Modal Pratinjau & Salin Laporan WhatsApp -->
+    <div id="wa-report-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[999999] hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 flex flex-col max-h-[90vh]">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-2xl shrink-0">
+              <i class="fa-brands fa-whatsapp"></i>
+            </div>
+            <div>
+              <h3 class="text-lg font-extrabold text-slate-800">Laporan Kehadiran Siap Kirim WA</h3>
+              <p class="text-xs text-emerald-700 font-semibold mt-0.5">
+                <i class="fa-solid fa-circle-check mr-1"></i> Teks otomatis disalin! Tinggal tempel (Paste) di WhatsApp
+              </p>
+            </div>
+          </div>
+          <button type="button" onclick="closeWaReportModal()" class="text-slate-400 hover:text-slate-700 p-1">
+            <i class="fa-solid fa-xmark text-lg"></i>
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-hidden flex flex-col my-2">
+          <label class="text-[11px] font-bold text-slate-500 uppercase mb-1">Pratinjau Pesan (Bisa diedit jika perlu):</label>
+          <textarea id="wa-report-textarea" rows="12" class="w-full flex-1 p-3.5 bg-slate-50 border border-slate-300 rounded-2xl text-xs font-mono text-slate-800 leading-relaxed outline-none focus:ring-2 focus:ring-emerald-500 resize-none"></textarea>
+        </div>
+
+        <div class="mt-4 flex flex-wrap gap-2.5 justify-end">
+          <button type="button" onclick="closeWaReportModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+            Tutup
+          </button>
+          <button type="button" onclick="copyTextFromModal()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-regular fa-copy"></i> Salin Ulang
+          </button>
+          <button type="button" onclick="openWhatsAppWithReport()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
+            <i class="fa-brands fa-whatsapp text-sm"></i> Kirim ke WhatsApp
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal Pengaturan URL Backend GAS (Agar Kamera Bebas Blokir Iframe Google) -->
     <div id="gas-config-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[999999] hidden items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-7 shadow-2xl border border-slate-200">
@@ -191,7 +319,7 @@
       </div>
     </div>
 
-    <!-- Modal Bantuan Izin Kamera (Muncul jika kamera diblokir GAS / Browser) -->
+    <!-- Modal Bantuan Izin Kamera -->
     <div id="camera-help-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[999999] hidden items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-7 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-3 mb-4">
@@ -436,7 +564,7 @@
           <!-- TAB 1: KIOSK SCANNER -->
           <div id="admin-content-scanner" class="admin-content block">
             <div class="glass-panel rounded-3xl p-5 md:p-6">
-              <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 pb-4 border-b border-slate-200/80">
+              <div class="kiosk-header-bar flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-5 pb-4 border-b border-slate-200/80">
                 <div>
                   <h2 class="text-xl font-extrabold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved text-emerald-600"></i>
@@ -456,10 +584,10 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-7 flex flex-col items-center">
+              <div class="kiosk-grid-wrapper grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                <div class="kiosk-camera-col lg:col-span-7 flex flex-col items-center">
                   <!-- Pemilih Mode Sesi & Perangkat Kamera -->
-                  <div class="w-full max-w-[540px] mb-3 p-2.5 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col gap-2">
+                  <div class="kiosk-top-controls w-full max-w-[540px] mb-3 p-2.5 rounded-2xl bg-slate-100 border border-slate-200 flex flex-col gap-2">
                     <div class="flex items-center justify-between gap-2">
                       <span class="text-xs font-extrabold text-slate-700 pl-1">
                         <i class="fa-solid fa-repeat text-emerald-600 mr-1"></i> Sesi Scan:
@@ -477,7 +605,7 @@
                       </div>
                     </div>
 
-                    <!-- Pemilih Kamera (Otomatis terisi jika ada perangkat kamera) -->
+                    <!-- Pemilih Kamera -->
                     <div class="flex items-center gap-2 pt-1.5 border-t border-slate-200/80">
                       <label for="camera-device-select" class="text-[11px] font-bold text-slate-600 pl-1 shrink-0">
                         <i class="fa-solid fa-camera text-blue-600 mr-1"></i> Perangkat:
@@ -510,7 +638,7 @@
                   </div>
 
                   <!-- Frame Video -->
-                  <div class="relative w-full max-w-[540px] rounded-2xl overflow-hidden bg-slate-950 border-4 border-slate-800 shadow-xl aspect-video flex items-center justify-center">
+                  <div class="kiosk-video-frame relative w-full max-w-[540px] rounded-2xl overflow-hidden bg-slate-950 border-4 border-slate-800 shadow-xl aspect-video flex items-center justify-center">
                     <video id="video-kiosk" class="w-full h-full object-cover mirror-video" autoplay muted playsinline></video>
                     <canvas id="canvas-kiosk" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
                     <div id="scanner-beam" class="scanner-beam hidden"></div>
@@ -534,31 +662,42 @@
                     </button>
                   </div>
 
-                  <div class="mt-4 flex gap-3 w-full max-w-[540px]">
+                  <div class="kiosk-action-buttons mt-4 flex flex-wrap gap-2.5 w-full max-w-[540px]">
                     <button onclick="startKioskScanner()" class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-play"></i> Mulai Scanner
                     </button>
-                    <button onclick="stopCamera('kiosk')" class="px-5 py-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <button id="btn-open-tab-baru" type="button" onclick="openStandaloneKioskTab()" title="Buka Layar Penuh HP / APK WebView di Tab Baru" class="px-4 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                      <i class="fa-regular fa-square"></i> Tab Baru
+                    </button>
+                    <button id="btn-exit-tab-baru" type="button" onclick="exitStandaloneKioskMode()" class="hidden px-4 py-3 bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 rounded-xl font-bold text-sm items-center justify-center gap-2 transition">
+                      <i class="fa-solid fa-compress"></i> Mode Normal
+                    </button>
+                    <button onclick="stopCamera('kiosk')" class="px-4 py-3 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 rounded-xl font-bold text-sm flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-stop"></i> Hentikan
                     </button>
                   </div>
 
-                  <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[540px]">
+                  <p class="kiosk-privacy-note text-[11px] text-slate-500 mt-3 text-center max-w-[540px]">
                     <i class="fa-solid fa-lock text-emerald-600 mr-1"></i>
                     Privasi Terjamin: Stream kamera hanya dianalisis di memori perangkat (RAM) untuk pencocokan vektor matematika dan langsung dibuang tanpa menyimpan file gambar.
                   </p>
                 </div>
 
-                <!-- Kolom Log Kehadiran Hari Ini -->
-                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 flex flex-col h-[430px] shadow-xs">
-                  <div class="p-4 border-b border-slate-100 flex justify-between items-center">
-                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                      <i class="fa-solid fa-list-check text-emerald-600"></i>
-                      Tercatat Hari Ini (Tanpa Foto)
+                <!-- Kolom Log Kehadiran Hari Ini + Tombol Salin WA -->
+                <div class="kiosk-log-panel lg:col-span-5 bg-white rounded-2xl border border-slate-200 flex flex-col h-[430px] shadow-xs">
+                  <div class="p-4 border-b border-slate-100 flex justify-between items-center gap-2">
+                    <h3 class="font-bold text-slate-800 text-sm flex items-center gap-2 min-w-0">
+                      <i class="fa-solid fa-list-check text-emerald-600 shrink-0"></i>
+                      <span class="truncate">Tercatat Hari Ini (Tanpa Foto)</span>
                     </h3>
-                    <span id="kiosk-today-count" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full font-bold">
-                      0 Orang
-                    </span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="generateAndCopyWhatsAppReport()" title="Salin Laporan Harian Rapi untuk WhatsApp" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 shadow-xs transition">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Salin WA
+                      </button>
+                      <span id="kiosk-today-count" class="text-xs bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full font-bold">
+                        0 Orang
+                      </span>
+                    </div>
                   </div>
                   <div id="kiosk-log" class="flex-1 overflow-y-auto p-3.5 space-y-2.5">
                     <div class="text-xs text-slate-400 text-center mt-16">
@@ -804,12 +943,15 @@
                     <option value="Semua">Semua Kategori</option>
                   </select>
                 </div>
-                <div class="flex items-end gap-2 lg:col-span-2">
-                  <button onclick="loadAndRenderRecap()" class="px-4 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
+                <div class="flex flex-wrap items-end gap-2 lg:col-span-2">
+                  <button onclick="loadAndRenderRecap()" class="px-3.5 py-2 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-rotate-right"></i> Sinkronisasi
                   </button>
-                  <button onclick="downloadPDF()" class="flex-1 sm:flex-none px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition">
-                    <i class="fa-solid fa-file-pdf"></i> Unduh Laporan PDF
+                  <button id="btn-recap-wa" onclick="generateAndCopyWhatsAppReport(document.getElementById('filter-date').value, document.getElementById('filter-kategori').value)" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i class="fa-brands fa-whatsapp text-sm"></i> Salin Laporan WA
+                  </button>
+                  <button onclick="downloadPDF()" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i class="fa-solid fa-file-pdf"></i> Unduh PDF
                   </button>
                 </div>
               </div>
@@ -948,7 +1090,6 @@
      * DETEKSI OTOMATIS GOOGLE APPS SCRIPT (GAS) & MODE HYBRID ANTI-BLOKIR KAMERA
      */
     const IS_GAS_NATIVE = (typeof google !== 'undefined' && google.script && google.script.run);
-    // Anda juga bisa menempelkan URL Web App (/exec) langsung di dalam tanda kutip di bawah ini:
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxEaUdx30py8fA0WrvwSVhnnCOPWUJW-he_4C8NX-5ofT9Z_bk_M3Wc3hXELd8Bsg93/exec";
 
     function getActiveGasUrl() {
@@ -1263,6 +1404,64 @@
     // =========================================================
     // INISIALISASI MODEL FACE-API
     // =========================================================
+    function isStandaloneKioskParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return params.get('mode') === 'kiosk' || window.location.hash === '#kiosk';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function applyStandaloneKioskUI(enable) {
+      const btnTabBaru = document.getElementById('btn-open-tab-baru');
+      const btnExitTab = document.getElementById('btn-exit-tab-baru');
+      if (enable) {
+        document.body.classList.add('standalone-kiosk-mode');
+        if (btnTabBaru) btnTabBaru.classList.add('hidden');
+        if (btnExitTab) {
+          btnExitTab.classList.remove('hidden');
+          btnExitTab.classList.add('flex');
+        }
+      } else {
+        document.body.classList.remove('standalone-kiosk-mode');
+        if (btnTabBaru) btnTabBaru.classList.remove('hidden');
+        if (btnExitTab) {
+          btnExitTab.classList.add('hidden');
+          btnExitTab.classList.remove('flex');
+        }
+      }
+    }
+
+    function openStandaloneKioskTab() {
+      stopCamera('kiosk');
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('mode', 'kiosk');
+        url.hash = 'kiosk';
+        const opened = window.open(url.toString(), '_blank', 'noopener');
+        if (!opened) {
+          // Jika APK WebView memblokir popup window.open, langsung ubah layar saat ini menjadi layar penuh HP
+          window.history.replaceState({}, '', url.toString());
+          applyStandaloneKioskUI(true);
+          startKioskScanner();
+        }
+      } catch (e) {
+        applyStandaloneKioskUI(true);
+        startKioskScanner();
+      }
+    }
+
+    function exitStandaloneKioskMode() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('mode');
+        url.hash = '';
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+      applyStandaloneKioskUI(false);
+    }
+
     window.onload = async () => {
       loadLocalStorageDB();
       updateConnectionBadgeUI();
@@ -1276,6 +1475,8 @@
       document.getElementById('manual-tanggal').value = todayIso;
       document.getElementById('filter-month').value = todayIso.slice(0, 7);
 
+      const standaloneMode = isStandaloneKioskParam();
+
       try {
         const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
         await Promise.all([
@@ -1286,7 +1487,12 @@
 
         document.getElementById('loading-overlay').style.display = 'none';
 
-        if (isOfflinePreviewMode() || localStorage.getItem('app_is_logged_in') === 'true') {
+        if (standaloneMode) {
+          localStorage.setItem('app_is_logged_in', 'true');
+          navigate('admin');
+          applyStandaloneKioskUI(true);
+          setTimeout(() => startKioskScanner(), 350);
+        } else if (isOfflinePreviewMode() || localStorage.getItem('app_is_logged_in') === 'true') {
           localStorage.setItem('app_is_logged_in', 'true');
           navigate('admin');
         } else {
@@ -2030,6 +2236,177 @@
     }
 
     // =========================================================
+    // LAPORAN WHATSAPP TERSUSUN RAPI (HADIR, TERLAMBAT, TIDAK MASUK)
+    // =========================================================
+    async function copyStringToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (err) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+    }
+
+    async function generateAndCopyWhatsAppReport(targetIsoDate = null, filterKategori = 'Semua') {
+      if (cachedPegawai.length === 0) {
+        await fetchPegawaiData();
+      }
+      if (cachedAbsensi.length === 0) {
+        await syncAttendanceData();
+      }
+
+      const dateIso = targetIsoDate || getTodayIsoDate();
+      const namaLembaga = (localStorage.getItem('app_nama_lembaga') || 'SMK NEGERI 1 SINGKIL UTARA').toUpperCase();
+      const jamMasukLimit = localStorage.getItem('app_jam_masuk') || '07:30';
+
+      const [y, m, d] = dateIso.split('-').map(Number);
+      const dateObj = new Date(y, m - 1, d);
+      const tglFormatted = dateObj.toLocaleDateString('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+
+      let masterList = cachedPegawai;
+      let dayRecords = cachedAbsensi.filter(a => a.tanggalIso === dateIso);
+
+      if (filterKategori && filterKategori !== 'Semua') {
+        masterList = masterList.filter(p => (p.kategori || 'Guru') === filterKategori);
+        dayRecords = dayRecords.filter(r => (r.kategori || 'Guru') === filterKategori);
+      }
+
+      const recordMap = {};
+      dayRecords.forEach(r => {
+        recordMap[r.nama.toLowerCase().trim()] = r;
+      });
+
+      const listHadir = [];
+      const listTerlambat = [];
+      const listIzinSakit = [];
+      const listTidakMasuk = [];
+      const checkedNames = new Set();
+
+      masterList.forEach(p => {
+        const key = p.nama.toLowerCase().trim();
+        checkedNames.add(key);
+        const rec = recordMap[key];
+
+        if (!rec || rec.ket === 'Alpa') {
+          listTidakMasuk.push(p.nama);
+        } else if (rec.ket === 'Hadir') {
+          const pulangStr = (rec.waktuPulang && rec.waktuPulang !== '-') ? ` | Pulang: ${rec.waktuPulang}` : '';
+          listHadir.push(`${p.nama} (${rec.waktu || '-'}${pulangStr})`);
+        } else if (rec.ket === 'Terlambat') {
+          const pulangStr = (rec.waktuPulang && rec.waktuPulang !== '-') ? ` | Pulang: ${rec.waktuPulang}` : '';
+          listTerlambat.push(`${p.nama} (${rec.waktu || '-'}${pulangStr})`);
+        } else {
+          listIzinSakit.push(`${p.nama} [${rec.ket}]`);
+        }
+      });
+
+      // Antisipasi jika ada nama di log presensi yang belum masuk di daftar master
+      dayRecords.forEach(rec => {
+        const key = rec.nama.toLowerCase().trim();
+        if (!checkedNames.has(key)) {
+          if (rec.ket === 'Hadir') {
+            const pulangStr = (rec.waktuPulang && rec.waktuPulang !== '-') ? ` | Pulang: ${rec.waktuPulang}` : '';
+            listHadir.push(`${rec.nama} (${rec.waktu || '-'}${pulangStr})`);
+          } else if (rec.ket === 'Terlambat') {
+            const pulangStr = (rec.waktuPulang && rec.waktuPulang !== '-') ? ` | Pulang: ${rec.waktuPulang}` : '';
+            listTerlambat.push(`${rec.nama} (${rec.waktu || '-'}${pulangStr})`);
+          } else if (rec.ket === 'Alpa') {
+            listTidakMasuk.push(rec.nama);
+          } else {
+            listIzinSakit.push(`${rec.nama} [${rec.ket}]`);
+          }
+        }
+      });
+
+      const formatNumbered = (arr) =>
+        arr.length > 0 ? arr.map((item, i) => `${i + 1}. ${item}`).join('\n') : '_- Tidak ada -_';
+
+      const katLabel = (filterKategori && filterKategori !== 'Semua') ? `\nKategori     : ${filterKategori}` : '';
+      const totalSemua = listHadir.length + listTerlambat.length + listIzinSakit.length + listTidakMasuk.length;
+
+      const teksWA = [
+        `*LAPORAN KEHADIRAN HARIAN*`,
+        `*${namaLembaga}*`,
+        `Hari/Tanggal : ${tglFormatted}`,
+        `Batas Masuk  : ${jamMasukLimit} WIB${katLabel}`,
+        `----------------------------------------`,
+        ``,
+        `✅ *HADIR TEPAT WAKTU (${listHadir.length} Orang)*`,
+        formatNumbered(listHadir),
+        ``,
+        `⚠️ *TERLAMBAT (${listTerlambat.length} Orang)*`,
+        formatNumbered(listTerlambat),
+        ``,
+        `📩 *IZIN / SAKIT / DINAS LUAR (${listIzinSakit.length} Orang)*`,
+        formatNumbered(listIzinSakit),
+        ``,
+        `❌ *BELUM ABSEN / TIDAK MASUK (${listTidakMasuk.length} Orang)*`,
+        formatNumbered(listTidakMasuk),
+        ``,
+        `----------------------------------------`,
+        `📊 *Ringkasan:* Hadir: ${listHadir.length} | Telat: ${listTerlambat.length} | Izin/Sakit: ${listIzinSakit.length} | Tidak Masuk: ${listTidakMasuk.length} (Total: ${totalSemua})`,
+        `_Dicetak otomatis pada ${getCurrentTimeHHMMSS()} WIB_`
+      ].join('\n');
+
+      const copied = await copyStringToClipboard(teksWA);
+      if (copied) {
+        showToast("Laporan WA berhasil disalin! Tinggal Paste di grup WhatsApp.", "success");
+      } else {
+        showToast("Silakan salin teks laporan dari kotak pratinjau.", "info");
+      }
+
+      // Tampilkan modal pratinjau agar bisa dicek atau langsung klik Kirim ke WA
+      const textarea = document.getElementById('wa-report-textarea');
+      const modal = document.getElementById('wa-report-modal');
+      if (textarea && modal) {
+        textarea.value = teksWA;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeWaReportModal() {
+      const modal = document.getElementById('wa-report-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    async function copyTextFromModal() {
+      const textarea = document.getElementById('wa-report-textarea');
+      if (!textarea) return;
+      const ok = await copyStringToClipboard(textarea.value);
+      if (ok) {
+        showToast("Teks laporan WA disalin ke clipboard!", "success");
+      }
+    }
+
+    function openWhatsAppWithReport() {
+      const textarea = document.getElementById('wa-report-textarea');
+      if (!textarea) return;
+      const encodedText = encodeURIComponent(textarea.value);
+      window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
+    }
+
+    // =========================================================
     // REGISTRASI BIOMETRIK WAJAH (TANPA MENYIMPAN GAMBAR)
     // =========================================================
     function populateRegisterPresetDropdown() {
@@ -2307,16 +2684,19 @@
       recapMode = mode;
       const btnH = document.getElementById('btn-mode-harian');
       const btnB = document.getElementById('btn-mode-bulanan');
+      const btnWa = document.getElementById('btn-recap-wa');
       if (mode === 'harian') {
         btnH.className = 'flex-1 md:w-28 py-2 px-3 bg-white text-emerald-700 shadow-xs rounded-lg font-bold text-xs transition';
         btnB.className = 'flex-1 md:w-28 py-2 px-3 text-slate-500 hover:text-slate-800 rounded-lg font-bold text-xs transition';
         document.getElementById('filter-date-container').classList.remove('hidden');
         document.getElementById('filter-month-container').classList.add('hidden');
+        if (btnWa) btnWa.classList.remove('hidden');
       } else {
         btnB.className = 'flex-1 md:w-28 py-2 px-3 bg-white text-emerald-700 shadow-xs rounded-lg font-bold text-xs transition';
         btnH.className = 'flex-1 md:w-28 py-2 px-3 text-slate-500 hover:text-slate-800 rounded-lg font-bold text-xs transition';
         document.getElementById('filter-month-container').classList.remove('hidden');
         document.getElementById('filter-date-container').classList.add('hidden');
+        if (btnWa) btnWa.classList.add('hidden');
       }
       renderRecap();
     }
