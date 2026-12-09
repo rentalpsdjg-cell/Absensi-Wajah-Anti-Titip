@@ -532,9 +532,14 @@
                         <i id="kiosk-gps-icon" class="fa-solid fa-location-dot text-slate-400 shrink-0"></i>
                         <span id="kiosk-gps-text" class="font-bold text-slate-600 truncate">GPS Geofencing: Nonaktif</span>
                       </div>
-                      <button type="button" onclick="refreshKioskGpsPosition(true)" class="px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg font-bold text-blue-700 shrink-0 transition">
-                        <i class="fa-solid fa-crosshairs mr-1"></i> Cek Lokasi
-                      </button>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="switchAdminTab('settings')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 rounded-lg font-bold text-amber-800 transition">
+                          <i class="fa-solid fa-gear mr-1"></i> Atur GPS
+                        </button>
+                        <button type="button" onclick="refreshKioskGpsPosition(true)" class="px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg font-bold text-blue-700 transition">
+                          <i class="fa-solid fa-crosshairs mr-1"></i> Cek Lokasi
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -1435,9 +1440,10 @@
       const idNAtasan = getVal('app_nomor_id_atasan', '19800528 200604 2 004');
       const jamMasuk = getVal('app_jam_masuk', '07:30');
       const jamPulang = getVal('app_jam_pulang', '14:00');
-      const gpsEnabled = getVal('app_gps_enabled', 'false') === 'true';
-      const gpsLat = getVal('app_gps_lat', '');
-      const gpsLng = getVal('app_gps_lng', '');
+      const rawGpsEnabled = String(getVal('app_gps_enabled', 'false')).toLowerCase();
+      const gpsEnabled = rawGpsEnabled === 'true' || rawGpsEnabled === '1';
+      const gpsLat = getVal('app_gps_lat', '2.336400');
+      const gpsLng = getVal('app_gps_lng', '97.812500');
       const gpsRadius = getVal('app_gps_radius', '100');
 
       document.getElementById('ui-nama-lembaga').textContent = nama;
@@ -1644,11 +1650,12 @@
       const textEl = document.getElementById('kiosk-gps-text');
       if (!iconEl || !textEl) return;
 
-      const enabled = localStorage.getItem('app_gps_enabled') === 'true';
+      const rawEnabled = String(localStorage.getItem('app_gps_enabled') || 'false').toLowerCase();
+      const enabled = rawEnabled === 'true' || rawEnabled === '1';
       if (!enabled) {
         iconEl.className = 'fa-solid fa-location-dot text-slate-400 shrink-0';
         textEl.className = 'font-bold text-slate-500 truncate';
-        textEl.textContent = 'GPS Geofencing: Nonaktif (Bebas Lokasi)';
+        textEl.textContent = 'GPS Geofencing: Nonaktif (Klik "Atur GPS" untuk mengunci)';
         return;
       }
 
@@ -1671,7 +1678,8 @@
     }
 
     async function validateGpsGeofence(notifyOnSuccess = false) {
-      const enabled = localStorage.getItem('app_gps_enabled') === 'true';
+      const rawEnabled = String(localStorage.getItem('app_gps_enabled') || 'false').toLowerCase();
+      const enabled = rawEnabled === 'true' || rawEnabled === '1';
       if (!enabled) {
         updateKioskGpsStatusUI();
         return { allowed: true };
@@ -2012,7 +2020,7 @@
 
       if (state === 'challenge') {
         textEl.className = 'text-sm font-extrabold text-amber-300';
-        badgeEl.class.remove('hidden');
+        badgeEl.classList.remove('hidden');
         iconBox.className = 'w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center text-lg shrink-0 animate-pulse';
       } else if (state === 'verified') {
         textEl.className = 'text-sm font-extrabold text-emerald-300';
@@ -2356,6 +2364,26 @@
     // =========================================================
     // PENCATATAN PRESENSI OTOMATIS (MASUK & PULANG TANPA GAMBAR)
     // =========================================================
+    function normalizeDateIso(rawDate) {
+      if (!rawDate) return '';
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      // Tangani format DD/MM/YYYY atau DD-MM-YYYY dari Google Sheets
+      const dmy = str.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+      if (dmy) {
+        return `${dmy[3]}-${dmy[2].padStart(2, '0')}-${dmy[1].padStart(2, '0')}`;
+      }
+      // Tangani ISO timestamp (misal 2026-12-09T07:20:00.000Z)
+      const parsed = new Date(str);
+      if (!isNaN(parsed.getTime())) {
+        const y = parsed.getFullYear();
+        const m = String(parsed.getMonth() + 1).padStart(2, '0');
+        const d = String(parsed.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+      return str.slice(0, 10);
+    }
+
     async function recordBiometricAttendance(nama, tipeScan = 'masuk') {
       const now = Date.now();
       const coolKey = `${nama}_${tipeScan}`;
@@ -2370,7 +2398,96 @@
       }
 
       const todayIso = getTodayIsoDate();
-      const todayRecords = cachedAbsensi.filter(a => a.tanggalIso === todayIso).reverse();
+      const nowTime = getCurrentTimeHHMMSS();
+      const person = cachedPegawai.find(p => p.nama.toLowerCase().trim() === nama.toLowerCase().trim()) || {
+        identitas: '-',
+        kategori: 'Guru'
+      };
+
+      const existingIdx = cachedAbsensi.findIndex(
+        a => normalizeDateIso(a.tanggalIso || a.tanggal) === todayIso && a.nama.toLowerCase().trim() === nama.toLowerCase().trim()
+      );
+
+      let recordToSave = null;
+
+      if (tipeScan === 'pulang' && existingIdx >= 0) {
+        recordToSave = {
+          ...cachedAbsensi[existingIdx],
+          tanggalIso: todayIso,
+          waktuPulang: nowTime,
+          metode: 'Biometrik Wajah (Zero-Image)'
+        };
+        cachedAbsensi[existingIdx] = recordToSave;
+      } else if (tipeScan === 'pulang' && existingIdx < 0) {
+        // Jika langsung scan pulang tanpa scan masuk sebelumnya
+        recordToSave = {
+          tanggalIso: todayIso,
+          waktu: '-',
+          waktuPulang: nowTime,
+          identitas: person.identitas || '-',
+          nama: person.nama || nama,
+          kategori: person.kategori || 'Guru',
+          ket: 'Hadir',
+          metode: 'Biometrik Wajah (Zero-Image)'
+        };
+        cachedAbsensi.push(recordToSave);
+      } else {
+        // Mode Absen Masuk
+        const statusMasuk = evaluateArrivalStatus(nowTime);
+        recordToSave = {
+          tanggalIso: todayIso,
+          waktu: nowTime,
+          waktuPulang: '-',
+          identitas: person.identitas || '-',
+          nama: person.nama || nama,
+          kategori: person.kategori || 'Guru',
+          ket: statusMasuk,
+          metode: 'Biometrik Wajah (Zero-Image)'
+        };
+        if (existingIdx >= 0) {
+          cachedAbsensi[existingIdx] = recordToSave;
+        } else {
+          cachedAbsensi.push(recordToSave);
+        }
+      }
+
+      // Langsung tampilkan ke daftar "Tercatat Hari Ini" secara instan (Optimistic UI)
+      dummyAbsensi = [...cachedAbsensi];
+      saveLocalStorageDB();
+      renderTodayKioskLog();
+
+      showToast(
+        tipeScan === 'pulang'
+          ? `Absen Pulang ${recordToSave.nama} berhasil (${nowTime})!`
+          : `Absen Masuk ${recordToSave.nama} berhasil (${recordToSave.ket} - ${nowTime})!`,
+        "success"
+      );
+
+      // Kirim dan sinkronkan ke Google Spreadsheet jika terhubung ke GAS
+      if (!isOfflinePreviewMode()) {
+        try {
+          const result = await callBackendGAS({ action: 'recordAbsen', ...recordToSave });
+          if (result && result.status === 'success') {
+            await syncAttendanceData();
+          } else if (result && result.message) {
+            showToast("Info Server: " + result.message, "warning");
+          }
+        } catch (err) {
+          console.error("Gagal sinkron ke server GAS:", err);
+          showToast("Tersimpan di perangkat, sinkronisasi server tertunda.", "warning");
+        }
+      }
+    }
+
+    function renderTodayKioskLog() {
+      const logDiv = document.getElementById('kiosk-log');
+      const countBadge = document.getElementById('kiosk-today-count');
+      if (!logDiv || !countBadge) return;
+
+      const todayIso = getTodayIsoDate();
+      const todayRecords = cachedAbsensi
+        .filter(a => normalizeDateIso(a.tanggalIso || a.tanggal) === todayIso)
+        .reverse();
 
       countBadge.textContent = `${todayRecords.length} Orang`;
 
@@ -2838,14 +2955,45 @@
     async function syncAttendanceData() {
       try {
         if (isOfflinePreviewMode()) {
-          cachedAbsensi = [...dummyAbsensi];
+          cachedAbsensi = dummyAbsensi.map(item => ({
+            ...item,
+            tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
+          }));
         } else {
           const result = await callBackendGAS({ action: 'getAbsensi' });
-          if (result.status === 'success') cachedAbsensi = result.data;
+          if (result && result.status === 'success' && Array.isArray(result.data)) {
+            const serverList = result.data.map(item => ({
+              ...item,
+              tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal),
+              waktu: item.waktu || '-',
+              waktuPulang: item.waktuPulang || '-'
+            }));
+
+            // Gabungkan dengan catatan lokal hari ini jika ada yang belum masuk respons server
+            const todayIso = getTodayIsoDate();
+            const localToday = dummyAbsensi.filter(a => normalizeDateIso(a.tanggalIso || a.tanggal) === todayIso);
+            localToday.forEach(loc => {
+              const existsOnServer = serverList.some(
+                s => s.tanggalIso === todayIso && s.nama.toLowerCase().trim() === loc.nama.toLowerCase().trim()
+              );
+              if (!existsOnServer) {
+                serverList.push({ ...loc, tanggalIso: todayIso });
+              }
+            });
+
+            cachedAbsensi = serverList;
+            dummyAbsensi = [...cachedAbsensi];
+            saveLocalStorageDB();
+          }
         }
         renderTodayKioskLog();
       } catch (err) {
-        console.error(err);
+        console.error("Sinkronisasi absensi gagal, memakai cache lokal:", err);
+        cachedAbsensi = dummyAbsensi.map(item => ({
+          ...item,
+          tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
+        }));
+        renderTodayKioskLog();
       }
     }
 
