@@ -525,6 +525,17 @@
                         <i class="fa-solid fa-rotate"></i>
                       </button>
                     </div>
+
+                    <!-- Status GPS Geofencing -->
+                    <div id="kiosk-gps-bar" class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-200/80 text-[11px]">
+                      <div class="flex items-center gap-1.5 pl-1 min-w-0">
+                        <i id="kiosk-gps-icon" class="fa-solid fa-location-dot text-slate-400 shrink-0"></i>
+                        <span id="kiosk-gps-text" class="font-bold text-slate-600 truncate">GPS Geofencing: Nonaktif</span>
+                      </div>
+                      <button type="button" onclick="refreshKioskGpsPosition(true)" class="px-2.5 py-1 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg font-bold text-blue-700 shrink-0 transition">
+                        <i class="fa-solid fa-crosshairs mr-1"></i> Cek Lokasi
+                      </button>
+                    </div>
                   </div>
 
                   <!-- Banner Status Pemindaian -->
@@ -953,6 +964,42 @@
                     <label class="block text-xs font-bold text-slate-700 mb-1">URL Logo Lembaga (Opsional)</label>
                     <input type="text" id="set-logo" placeholder="https://..." class="w-full p-3 bg-white border border-slate-200 rounded-xl text-sm font-medium outline-none" />
                   </div>
+
+                  <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-extrabold text-emerald-900 flex items-center gap-1.5">
+                        <i class="fa-solid fa-map-location-dot text-emerald-600"></i> Kunci Titik Lokasi GPS (Geofencing)
+                      </span>
+                      <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                        <input type="checkbox" id="set-gps-enabled" class="w-4 h-4 accent-emerald-600 rounded" />
+                        <span class="text-xs font-bold text-emerald-800">Aktifkan</span>
+                      </label>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Latitude (Lintang)</label>
+                        <input type="text" id="set-gps-lat" placeholder="2.336400" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500" />
+                      </div>
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Longitude (Bujur)</label>
+                        <input type="text" id="set-gps-lng" placeholder="97.812500" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500" />
+                      </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2.5 items-end">
+                      <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">Radius Maksimal (Meter)</label>
+                        <input type="number" id="set-gps-radius" min="10" max="5000" value="100" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500" />
+                      </div>
+                      <button type="button" onclick="useCurrentGpsForSettings()" class="w-full py-2.5 px-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition">
+                        <i class="fa-solid fa-location-crosshairs"></i> Ambil Lokasi Saat Ini
+                      </button>
+                    </div>
+                    <p class="text-[11px] text-emerald-800 leading-relaxed">
+                      Jika diaktifkan, absen wajah hanya dapat dilakukan jika HP/perangkat berada dalam radius meter dari titik koordinat di atas.
+                    </p>
+                  </div>
                 </div>
 
                 <div class="space-y-4">
@@ -1119,6 +1166,7 @@
     let currentPdfBody = [];
     let confirmCallback = null;
     let kioskSessionMode = 'auto';
+    let lastKnownGps = null;
 
     const cooldownMap = {};
     const livenessTracker = {};
@@ -1387,6 +1435,10 @@
       const idNAtasan = getVal('app_nomor_id_atasan', '19800528 200604 2 004');
       const jamMasuk = getVal('app_jam_masuk', '07:30');
       const jamPulang = getVal('app_jam_pulang', '14:00');
+      const gpsEnabled = getVal('app_gps_enabled', 'false') === 'true';
+      const gpsLat = getVal('app_gps_lat', '');
+      const gpsLng = getVal('app_gps_lng', '');
+      const gpsRadius = getVal('app_gps_radius', '100');
 
       document.getElementById('ui-nama-lembaga').textContent = nama;
       document.getElementById('ui-nav-title').textContent = nama;
@@ -1407,6 +1459,17 @@
       document.getElementById('set-nomor-id-atasan').value = idNAtasan;
       document.getElementById('set-jam-masuk').value = jamMasuk;
       document.getElementById('set-jam-pulang').value = jamPulang;
+
+      const elGpsEn = document.getElementById('set-gps-enabled');
+      if (elGpsEn) elGpsEn.checked = gpsEnabled;
+      const elGpsLat = document.getElementById('set-gps-lat');
+      if (elGpsLat) elGpsLat.value = gpsLat;
+      const elGpsLng = document.getElementById('set-gps-lng');
+      if (elGpsLng) elGpsLng.value = gpsLng;
+      const elGpsRad = document.getElementById('set-gps-radius');
+      if (elGpsRad) elGpsRad.value = gpsRadius;
+
+      updateKioskGpsStatusUI();
 
       ['landing', 'login', 'nav'].forEach(prefix => {
         const img = document.getElementById(`img-${prefix}`);
@@ -1437,8 +1500,20 @@
         app_jenis_id_atasan: document.getElementById('set-jenis-id-atasan').value.trim(),
         app_nomor_id_atasan: document.getElementById('set-nomor-id-atasan').value.trim(),
         app_jam_masuk: document.getElementById('set-jam-masuk').value || '07:30',
-        app_jam_pulang: document.getElementById('set-jam-pulang').value || '14:00'
+        app_jam_pulang: document.getElementById('set-jam-pulang').value || '14:00',
+        app_gps_enabled: document.getElementById('set-gps-enabled').checked ? 'true' : 'false',
+        app_gps_lat: document.getElementById('set-gps-lat').value.trim(),
+        app_gps_lng: document.getElementById('set-gps-lng').value.trim(),
+        app_gps_radius: document.getElementById('set-gps-radius').value.trim() || '100'
       };
+
+      if (settingsData.app_gps_enabled === 'true') {
+        const latNum = parseFloat(settingsData.app_gps_lat);
+        const lngNum = parseFloat(settingsData.app_gps_lng);
+        if (isNaN(latNum) || isNaN(lngNum)) {
+          return showToast("Koordinat Latitude & Longitude wajib diisi valid jika GPS diaktifkan!", "error");
+        }
+      }
 
       Object.entries(settingsData).forEach(([k, v]) => localStorage.setItem(k, v));
       applySettingsToUI();
@@ -1505,6 +1580,136 @@
       if (tabName === 'manual') initManualForm();
       if (tabName === 'absensi') loadAndRenderRecap();
       if (tabName === 'pegawai') fetchPegawaiData();
+      if (tabName === 'scanner') refreshKioskGpsPosition(false);
+    }
+
+    // =========================================================
+    // SISTEM GEOFENCING GPS (KUNCI TITIK LOKASI ABSENSI)
+    // =========================================================
+    function calculateHaversineMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000;
+      const toRad = (deg) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function getCurrentDevicePosition() {
+      return new Promise((resolve, reject) => {
+        if (!navigator.geolocation) {
+          return reject(new Error("Browser atau perangkat ini tidak mendukung GPS."));
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            lastKnownGps = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              accuracy: pos.coords.accuracy || 0,
+              timestamp: Date.now()
+            };
+            resolve(lastKnownGps);
+          },
+          (err) => {
+            let msg = "Gagal mendapatkan sinyal GPS.";
+            if (err.code === 1) msg = "Izin Lokasi (GPS) ditolak. Aktifkan GPS & izinkan lokasi di browser.";
+            else if (err.code === 2) msg = "Sinyal GPS tidak tersedia. Pastikan GPS HP aktif.";
+            else if (err.code === 3) msg = "Waktu pencarian GPS habis. Coba lagi di area terbuka.";
+            reject(new Error(msg));
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
+        );
+      });
+    }
+
+    async function useCurrentGpsForSettings() {
+      showToast("Mengambil titik koordinat GPS saat ini...", "info");
+      try {
+        const pos = await getCurrentDevicePosition();
+        document.getElementById('set-gps-lat').value = pos.lat.toFixed(6);
+        document.getElementById('set-gps-lng').value = pos.lng.toFixed(6);
+        document.getElementById('set-gps-enabled').checked = true;
+        showToast(`Titik lokasi berhasil dikunci! (Akurasi ±${Math.round(pos.accuracy)}m)`, "success");
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    }
+
+    function updateKioskGpsStatusUI(statusInfo = null) {
+      const iconEl = document.getElementById('kiosk-gps-icon');
+      const textEl = document.getElementById('kiosk-gps-text');
+      if (!iconEl || !textEl) return;
+
+      const enabled = localStorage.getItem('app_gps_enabled') === 'true';
+      if (!enabled) {
+        iconEl.className = 'fa-solid fa-location-dot text-slate-400 shrink-0';
+        textEl.className = 'font-bold text-slate-500 truncate';
+        textEl.textContent = 'GPS Geofencing: Nonaktif (Bebas Lokasi)';
+        return;
+      }
+
+      if (!statusInfo) {
+        iconEl.className = 'fa-solid fa-location-dot text-blue-500 shrink-0';
+        textEl.className = 'font-bold text-blue-700 truncate';
+        textEl.textContent = 'GPS Geofencing Aktif - Menunggu cek lokasi...';
+        return;
+      }
+
+      if (statusInfo.allowed) {
+        iconEl.className = 'fa-solid fa-circle-check text-emerald-600 shrink-0';
+        textEl.className = 'font-bold text-emerald-700 truncate';
+        textEl.textContent = `Dalam Area Absen (${Math.round(statusInfo.distance)}m / Maks ${statusInfo.radius}m)`;
+      } else {
+        iconEl.className = 'fa-solid fa-triangle-exclamation text-red-600 shrink-0';
+        textEl.className = 'font-bold text-red-600 truncate';
+        textEl.textContent = statusInfo.error || `Di Luar Area! Jarak ${Math.round(statusInfo.distance)}m (Maks ${statusInfo.radius}m)`;
+      }
+    }
+
+    async function validateGpsGeofence(notifyOnSuccess = false) {
+      const enabled = localStorage.getItem('app_gps_enabled') === 'true';
+      if (!enabled) {
+        updateKioskGpsStatusUI();
+        return { allowed: true };
+      }
+
+      const targetLat = parseFloat(localStorage.getItem('app_gps_lat'));
+      const targetLng = parseFloat(localStorage.getItem('app_gps_lng'));
+      const maxRadius = parseFloat(localStorage.getItem('app_gps_radius')) || 100;
+
+      if (isNaN(targetLat) || isNaN(targetLng)) {
+        const res = { allowed: false, error: 'Titik koordinat sekolah belum diatur admin!' };
+        updateKioskGpsStatusUI(res);
+        return res;
+      }
+
+      try {
+        const pos = await getCurrentDevicePosition();
+        const dist = calculateHaversineMeters(pos.lat, pos.lng, targetLat, targetLng);
+        const allowed = dist <= maxRadius;
+        const result = { allowed, distance: dist, radius: maxRadius };
+        updateKioskGpsStatusUI(result);
+        if (allowed && notifyOnSuccess) {
+          showToast(`Lokasi valid! Jarak Anda ${Math.round(dist)} meter dari titik absen.`, "success");
+        }
+        return result;
+      } catch (err) {
+        const res = { allowed: false, error: err.message };
+        updateKioskGpsStatusUI(res);
+        return res;
+      }
+    }
+
+    async function refreshKioskGpsPosition(showAlert = false) {
+      const res = await validateGpsGeofence(showAlert);
+      if (!res.allowed && showAlert) {
+        showToast(res.error || `Anda berada di luar radius absen (${Math.round(res.distance)}m dari titik lokasi).`, "error");
+      }
+      return res;
     }
 
     function showToast(message, type = 'info') {
@@ -1825,6 +2030,13 @@
     // FITUR KAMERA DEPAN HP LANGSUNG (ANTI-GALERI ANDROID)
     // =========================================================
     async function triggerNativePhoneCamera() {
+      const gpsCheck = await validateGpsGeofence(false);
+      if (!gpsCheck.allowed) {
+        const msg = gpsCheck.error || `Absen ditolak! Anda berjarak ${Math.round(gpsCheck.distance)}m dari titik absen (Maks ${gpsCheck.radius}m).`;
+        updateLivenessBanner(msg, 'warning');
+        return showToast(msg, "error");
+      }
+
       // Hentikan stream lama & paksa beralih ke kamera depan HP secara langsung (Live Stream tanpa buka File Picker / Galeri)
       selectedCameraDeviceId = '';
       showToast("Mengaktifkan kamera depan HP secara langsung (Anti-Galeri)...", "info");
@@ -1962,6 +2174,15 @@
     // =========================================================
     async function startKioskScanner(sourceMode = 'default', suppressModal = false) {
       stopCamera('kiosk');
+
+      const gpsCheck = await validateGpsGeofence(false);
+      if (!gpsCheck.allowed) {
+        const msg = gpsCheck.error || `Absen ditolak! Anda berjarak ${Math.round(gpsCheck.distance)}m dari titik absen (Maks ${gpsCheck.radius}m).`;
+        updateLivenessBanner(msg, 'warning');
+        showToast(msg, "error");
+        return false;
+      }
+
       if (sourceMode !== 'mobile_front') {
         showToast("Menyiapkan sensor biometrik wajah...", "info");
       }
@@ -2141,86 +2362,13 @@
       if (cooldownMap[coolKey] && (now - cooldownMap[coolKey] < 6000)) return;
       cooldownMap[coolKey] = now;
 
-      const todayIso = getTodayIsoDate();
-      const timeStr = getCurrentTimeHHMMSS();
-      const person = cachedPegawai.find(p => p.nama.toLowerCase() === nama.toLowerCase()) || { identitas: '-', kategori: 'Guru' };
-      const existingIdx = cachedAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
-
-      let record;
-      if (tipeScan === 'pulang' && existingIdx >= 0) {
-        record = {
-          ...cachedAbsensi[existingIdx],
-          waktuPulang: timeStr,
-          tipeScan: 'pulang'
-        };
-      } else if (tipeScan === 'pulang' && existingIdx < 0) {
-        record = {
-          tanggalIso: todayIso,
-          waktu: '-',
-          waktuPulang: timeStr,
-          identitas: person.identitas || '-',
-          nama: nama,
-          kategori: person.kategori || 'Guru',
-          ket: 'Hadir',
-          metode: 'Face Biometric AI',
-          tipeScan: 'pulang'
-        };
-      } else {
-        const statusKehadiran = evaluateArrivalStatus(timeStr);
-        record = {
-          tanggalIso: todayIso,
-          waktu: timeStr,
-          waktuPulang: '-',
-          identitas: person.identitas || '-',
-          nama: nama,
-          kategori: person.kategori || 'Guru',
-          ket: statusKehadiran,
-          metode: 'Face Biometric AI',
-          tipeScan: 'masuk'
-        };
+      const gpsCheck = await validateGpsGeofence(false);
+      if (!gpsCheck.allowed) {
+        const msg = gpsCheck.error || `Absen ditolak! Anda berada di luar radius lokasi (${Math.round(gpsCheck.distance)}m).`;
+        updateLivenessBanner(msg, 'warning');
+        return showToast(msg, "error");
       }
 
-      try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.14);
-      } catch (e) {}
-
-      if (tipeScan === 'pulang') {
-        showToast(`${nama} tercatat ABSEN PULANG pada ${timeStr} (Tanpa foto)`, "success");
-      } else {
-        showToast(
-          `${nama} tercatat ${record.ket.toUpperCase()} pada ${timeStr} (Tanpa foto)`,
-          record.ket === 'Terlambat' ? 'warning' : 'success'
-        );
-      }
-
-      if (isOfflinePreviewMode()) {
-        const dIdx = dummyAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
-        if (dIdx >= 0) dummyAbsensi[dIdx] = record;
-        else dummyAbsensi.push(record);
-        saveLocalStorageDB();
-        cachedAbsensi = [...dummyAbsensi];
-        renderTodayKioskLog();
-      } else {
-        if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
-        else cachedAbsensi.push(record);
-        renderTodayKioskLog();
-        try {
-          await callBackendGAS({ action: 'recordAbsen', ...record });
-        } catch (err) {
-          showToast("Tercatat di layar, namun gagal sinkron ke Spreadsheet: " + err.message, "warning");
-        }
-      }
-    }
-
-    function renderTodayKioskLog() {
-      const logDiv = document.getElementById('kiosk-log');
-      const countBadge = document.getElementById('kiosk-today-count');
       const todayIso = getTodayIsoDate();
       const todayRecords = cachedAbsensi.filter(a => a.tanggalIso === todayIso).reverse();
 
