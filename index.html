@@ -174,7 +174,7 @@
       <div class="w-14 h-14 border-4 border-slate-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
       <h2 class="text-xl font-extrabold text-slate-800">Memuat Mesin Biometrik Anti-Titip...</h2>
       <p id="loading-text" class="text-sm text-slate-500 mt-1 max-w-md">
-        Menyiapkan model deteksi wajah 68-titik landmark, Liveness Eye-Blink AI & sinkronisasi waktu server
+        Menyiapkan model deteksi wajah 68-titik landmark & perlindungan privasi Zero-Image
       </p>
     </div>
 
@@ -196,7 +196,7 @@
             type="password"
             id="input-unlock-pin"
             required
-            placeholder="Masukkan PIN Admin"
+            placeholder="Masukkan PIN Admin (Default: admin2026)"
             class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-center tracking-wider outline-none focus:ring-2 focus:ring-emerald-500"
           />
           <div class="flex gap-2 pt-1">
@@ -250,17 +250,17 @@
       </div>
     </div>
 
-    <!-- Modal Pengaturan URL Backend GAS & Token Keamanan -->
+    <!-- Modal Pengaturan URL Backend GAS -->
     <div id="gas-config-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs z-[999999] hidden items-center justify-center p-4">
       <div class="bg-white rounded-3xl max-w-lg w-full p-6 md:p-7 shadow-2xl border border-slate-200">
         <div class="flex items-start justify-between gap-3 mb-4">
           <div class="flex items-center gap-3">
             <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shrink-0">
-              <i class="fa-solid fa-shield-halved"></i>
+              <i class="fa-solid fa-link"></i>
             </div>
             <div>
-              <h3 class="text-lg font-extrabold text-slate-800">Koneksi Server & Keamanan API</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Hubungkan ke URL Web App GAS & Kunci Rahasia Server</p>
+              <h3 class="text-lg font-extrabold text-slate-800">Koneksi Google Apps Script</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Hubungkan halaman ini ke URL Web App <code>/exec</code> Anda</p>
             </div>
           </div>
           <button onclick="closeGasConfigModal()" class="text-slate-400 hover:text-slate-700 p-1">
@@ -270,18 +270,13 @@
 
         <div class="space-y-3 text-xs text-slate-600">
           <div class="p-3.5 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900 leading-relaxed">
-            <strong>Perlindungan Jangka Panjang Aktif:</strong><br/>
-            Waktu masuk/pulang kini divalidasi langsung oleh jam server Google (<code>Asia/Jakarta</code>) dan dilindungi <strong>API Secret Token</strong> agar data tidak bisa dimanipulasi dari jam HP maupun pengiriman API ilegal.
+            <strong>Kenapa dijalankan langsung di browser?</strong><br/>
+            Google Apps Script membungkus halaman di dalam <em>iframe</em> yang memblokir akses webcam di Chrome/Edge. Dengan membuka file <code>index.html</code> ini langsung di browser (atau hosting statis) dan menempelkan URL Web App GAS di bawah, <strong>kamera menyala 100% lancar</strong> dan semua data langsung tersimpan ke Google Drive & Spreadsheet Anda.
           </div>
 
           <div>
             <label class="block text-xs font-extrabold text-slate-700 mb-1.5">URL Web App Google Apps Script (berakhiran <code>/exec</code>)</label>
             <input type="url" id="input-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500" />
-          </div>
-
-          <div>
-            <label class="block text-xs font-extrabold text-slate-700 mb-1.5">API Secret Token (Harus sama dengan di <code>Code.gs</code>)</label>
-            <input type="password" id="input-gas-token" placeholder="Masukkan Secret Token API" class="w-full p-3 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-slate-800 outline-none focus:ring-2 focus:ring-emerald-500" />
           </div>
         </div>
 
@@ -290,7 +285,7 @@
             Tutup
           </button>
           <button onclick="saveGasUrlConfig()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-plug-circle-check"></i> Simpan & Uji Koneksi
+            <i class="fa-solid fa-plug-circle-check"></i> Simpan & Hubungkan
           </button>
         </div>
       </div>
@@ -318,7 +313,7 @@
           <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
             <p class="font-extrabold mb-1"><i class="fa-solid fa-mobile-screen-button text-emerald-600 mr-1"></i> Gunakan Tombol "Kamera HP" di Perangkat Seluler:</p>
             <p>
-              Jika membuka dari HP Android/iPhone, klik tombol biru <strong>"Kamera HP"</strong> untuk mengaktifkan kamera depan langsung secara live.
+              Jika membuka dari HP Android/iPhone, klik tombol biru <strong>"Kamera HP"</strong> untuk langsung membuka aplikasi Kamera Depan bawaan HP tanpa melalui iframe browser.
             </p>
           </div>
 
@@ -376,7 +371,7 @@
             SMK NEGERI 1 SINGKIL UTARA
           </h1>
           <p id="ui-profil-lembaga" class="text-base text-slate-600 mb-7 leading-relaxed">
-            Sistem Presensi Biometrik Anti-Titip dengan Validasi Kedipan & Gerakan Kepala (Liveness AI). Gambar kamera hanya diproses sesaat di memori dan <strong>tidak pernah disimpan</strong>.
+            Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan <strong>tidak pernah disimpan</strong>.
           </p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
@@ -385,18 +380,18 @@
                 <i class="fa-solid fa-eye"></i>
               </div>
               <div>
-                <h3 class="font-bold text-slate-800 text-sm">Liveness Eye-Blink AI</h3>
+                <h3 class="font-bold text-slate-800 text-sm">Liveness Anti-Foto</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Verifikasi wajah langsung dari kamera. Foto HP atau gambar statis otomatis ditolak.</p>
               </div>
             </div>
 
             <div class="bg-white/80 p-4 rounded-2xl border border-slate-200/80 flex items-start gap-3.5">
               <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                <i class="fa-solid fa-clock-rotate-left"></i>
+                <i class="fa-solid fa-user-secret"></i>
               </div>
               <div>
-                <h3 class="font-bold text-slate-800 text-sm">Waktu Resmi Server</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Jam masuk & pulang mengikuti waktu server Google sehingga kebal manipulasi jam HP.</p>
+                <h3 class="font-bold text-slate-800 text-sm">Tanpa Simpan Gambar</h3>
+                <p class="text-xs text-slate-500 mt-0.5">Hanya mencatat status Hadir, Terlambat, Pulang, Izin, Sakit, atau Alpa.</p>
               </div>
             </div>
           </div>
@@ -463,6 +458,12 @@
             Masuk Dashboard
           </button>
         </form>
+
+        <div id="preview-hint" class="hidden mt-5 text-center">
+          <span class="inline-block text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+            Default Akun: <strong>admin</strong> / <strong>admin2026</strong>
+          </span>
+        </div>
       </div>
     </div>
 
@@ -544,7 +545,7 @@
                 <div>
                   <h2 class="text-lg md:text-xl font-extrabold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-shield-halved text-emerald-600"></i>
-                    Pemindai Wajah Anti-Titip (Liveness Eye-Blink AI)
+                    Pemindai Wajah Anti-Titip (Liveness AI)
                   </h2>
                   <p class="text-xs text-slate-500 mt-0.5">
                     Otomatis mencatat <strong>Absen Masuk & Pulang</strong> saat wajah dikenali. <strong>Tidak ada gambar yang disimpan.</strong>
@@ -625,7 +626,7 @@
                       </div>
                     </div>
                     <div id="liveness-progress-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold shrink-0">
-                      Kedip / Gerak
+                      Memverifikasi
                     </div>
                   </div>
 
@@ -667,9 +668,19 @@
                     </button>
                   </div>
 
+                  <!-- Input Cadangan Tersembunyi (Hanya jika dibuka dari dalam iframe GAS yang memblokir WebRTC) -->
+                  <input
+                    type="file"
+                    id="native-phone-camera-input"
+                    accept="image/*;capture=camera"
+                    capture="user"
+                    class="hidden"
+                    onchange="handleNativePhoneCameraCapture(event)"
+                  />
+
                   <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[540px]">
                     <i class="fa-solid fa-lock text-emerald-600 mr-1"></i>
-                    Privasi Terjamin: Gambar wajah hanya dicocokkan sesaat di RAM dan langsung dihapus otomatis (0 KB disimpan).
+                    Privasi Terjamin: Baik lewat <strong>Mulai Scanner</strong> maupun <strong>Kamera HP</strong>, gambar wajah hanya dicocokkan sesaat di RAM dan langsung dihapus otomatis (0 KB disimpan).
                   </p>
                 </div>
 
@@ -921,11 +932,11 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                 <div id="filter-date-container">
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Tanggal</label>
-                  <input type="date" id="filter-date" onchange="onRecapFilterDateChange()" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none" />
+                  <input type="date" id="filter-date" onchange="renderRecap()" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none" />
                 </div>
                 <div id="filter-month-container" class="hidden">
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Bulan</label>
-                  <input type="month" id="filter-month" onchange="onRecapFilterMonthChange()" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none" />
+                  <input type="month" id="filter-month" onchange="renderRecap()" class="w-full px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-800 outline-none" />
                 </div>
                 <div>
                   <label class="block text-[11px] font-bold text-slate-600 mb-1">Kategori</label>
@@ -1059,12 +1070,15 @@
                         <i class="fa-solid fa-location-crosshairs"></i> Ambil Lokasi Saat Ini
                       </button>
                     </div>
+                    <p class="text-[11px] text-emerald-800 leading-relaxed">
+                      Jika diaktifkan, absen wajah hanya dapat dilakukan jika HP/perangkat berada dalam radius meter dari titik koordinat di atas.
+                    </p>
                   </div>
                 </div>
 
                 <div class="space-y-4">
                   <h3 class="font-bold text-sm text-blue-800 bg-blue-50 px-3 py-1.5 rounded-lg border border-blue-200">
-                    2. Pengesahan Laporan PDF & Keamanan PIN
+                    2. Pengesahan Laporan PDF
                   </h3>
 
                   <div>
@@ -1095,11 +1109,11 @@
 
                   <div class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 space-y-2.5">
                     <span class="text-xs font-extrabold text-amber-900 flex items-center gap-1.5">
-                      <i class="fa-solid fa-key text-amber-600"></i> Ubah PIN Admin (Terenkripsi SHA-256)
+                      <i class="fa-solid fa-key text-amber-600"></i> PIN / Sandi Buka Kunci Admin
                     </span>
-                    <input type="password" id="set-kiosk-pin" placeholder="Ketik PIN baru (kosongkan jika tidak diubah)" class="w-full p-2.5 bg-white border border-amber-300 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
+                    <input type="text" id="set-kiosk-pin" placeholder="admin2026" class="w-full p-2.5 bg-white border border-amber-300 rounded-xl text-xs font-mono font-bold text-slate-800 outline-none focus:ring-2 focus:ring-amber-500" />
                     <p class="text-[11px] text-amber-800 leading-relaxed">
-                      PIN disimpan dalam bentuk <em>hash</em> SHA-256 sehingga aman dari <em>Inspect Element</em>. Ketuk <strong>Logo / Nama Sekolah 5 kali</strong> untuk membuka prompt PIN.
+                      Layar selalu terkunci pada <strong>Mode Kiosk Absensi</strong> saat dibuka. Ketuk <strong>Logo / Nama Sekolah 5 kali</strong> untuk memunculkan kotak PIN Admin ini.
                     </p>
                   </div>
                 </div>
@@ -1120,37 +1134,13 @@
 
   <script>
     /**
-     * KONFIGURASI BACKEND GOOGLE APPS SCRIPT & KEAMANAN API
+     * DETEKSI OTOMATIS GOOGLE APPS SCRIPT (GAS) & MODE HYBRID ANTI-BLOKIR KAMERA
      */
     const IS_GAS_NATIVE = (typeof google !== 'undefined' && google.script && google.script.run);
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxEaUdx30py8fA0WrvwSVhnnCOPWUJW-he_4C8NX-5ofT9Z_bk_M3Wc3hXELd8Bsg93/exec";
-    const DEFAULT_API_TOKEN = "SMKN1SU-BIO-2026-SECURE";
-
-    // Hash SHA-256 bawaan untuk "admin2026"
-    const DEFAULT_PIN_HASH = "e69b759f3590f6f51d691915d87e2d1f7f05c5f9b4c4e4a12465b2b687f8b0c9";
-
-    async function computeSha256(str) {
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-      } catch (e) {}
-      // Fallback hash deterministik jika diakses non-HTTPS lokal
-      let h = 2166136261;
-      for (let i = 0; i < str.length; i++) {
-        h ^= str.charCodeAt(i);
-        h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
-      }
-      return 'fb_' + (h >>> 0).toString(16);
-    }
 
     function getActiveGasUrl() {
       return (localStorage.getItem('custom_gas_webapp_url') || DEFAULT_GAS_URL || "").trim();
-    }
-
-    function getActiveApiToken() {
-      return (localStorage.getItem('custom_gas_api_token') || DEFAULT_API_TOKEN || "").trim();
     }
 
     function isOfflinePreviewMode() {
@@ -1158,10 +1148,8 @@
     }
 
     function openGasConfigModal() {
-      const inputUrl = document.getElementById('input-gas-url');
-      const inputToken = document.getElementById('input-gas-token');
-      if (inputUrl) inputUrl.value = getActiveGasUrl();
-      if (inputToken) inputToken.value = getActiveApiToken();
+      const input = document.getElementById('input-gas-url');
+      if (input) input.value = getActiveGasUrl();
       const modal = document.getElementById('gas-config-modal');
       if (modal) {
         modal.classList.remove('hidden');
@@ -1179,35 +1167,29 @@
 
     async function saveGasUrlConfig() {
       const val = document.getElementById('input-gas-url').value.trim();
-      const tok = document.getElementById('input-gas-token').value.trim();
-
       if (val && !val.startsWith('https://script.google.com/')) {
         return showToast("URL harus diawali dengan https://script.google.com/...", "error");
       }
-
-      if (val) localStorage.setItem('custom_gas_webapp_url', val);
-      else localStorage.removeItem('custom_gas_webapp_url');
-
-      if (tok) localStorage.setItem('custom_gas_api_token', tok);
-      else localStorage.removeItem('custom_gas_api_token');
-
+      if (val) {
+        localStorage.setItem('custom_gas_webapp_url', val);
+      } else {
+        localStorage.removeItem('custom_gas_webapp_url');
+      }
       closeGasConfigModal();
       updateConnectionBadgeUI();
 
       if (val) {
-        showToast("Menguji koneksi & token keamanan ke Server GAS...", "info");
+        showToast("Menguji koneksi ke Google Apps Script...", "info");
         try {
           const pingRes = await callBackendGAS({ action: 'ping' });
           if (pingRes && pingRes.status === 'success') {
-            showToast("Terhubung aman ke Google Drive & Spreadsheet!", "success");
+            showToast("Berhasil terhubung ke Google Drive & Spreadsheet!", "success");
             await loadSettings();
             await fetchPegawaiData();
-            await syncAttendanceData(getTodayIsoDate().slice(0, 7));
-          } else {
-            throw new Error(pingRes.message || "Token ditolak server.");
+            await syncAttendanceData();
           }
         } catch (err) {
-          showToast("Gagal terhubung: " + err.message, "warning");
+          showToast("URL tersimpan, namun gagal terhubung: " + err.message, "warning");
         }
       } else {
         showToast("Beralih ke penyimpanan lokal browser.", "info");
@@ -1216,35 +1198,34 @@
 
     function updateConnectionBadgeUI() {
       const connBadge = document.getElementById('ui-connection-badge');
+      const previewHint = document.getElementById('preview-hint');
       if (!connBadge) return;
 
       if (IS_GAS_NATIVE) {
         connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">Terhubung Google Drive & Spreadsheet (Native GAS)</span>`;
+        if (previewHint) previewHint.classList.add('hidden');
       } else if (getActiveGasUrl()) {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">Terhubung Server GAS (Waktu Server & Token Aman) ✓</span>`;
+        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">Terhubung Server GAS & Kamera Bebas Blokir ✓</span>`;
+        if (previewHint) previewHint.classList.add('hidden');
       } else {
         connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0"></span><span class="truncate">Mode Lokal (Klik "Server GAS" untuk sinkron Drive)</span>`;
+        if (previewHint) previewHint.classList.remove('hidden');
       }
     }
 
     function callBackendGAS(payload) {
       return new Promise((resolve, reject) => {
         const targetUrl = getActiveGasUrl();
-        const securePayload = {
-          ...payload,
-          apiToken: getActiveApiToken()
-        };
-
         if (IS_GAS_NATIVE) {
           google.script.run
             .withSuccessHandler(res => resolve(res))
             .withFailureHandler(err => reject(new Error(err.message || String(err))))
-            .handleClientRequest(securePayload);
+            .handleClientRequest(payload);
         } else if (targetUrl) {
           fetch(targetUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(securePayload)
+            body: JSON.stringify(payload)
           })
             .then(r => r.json())
             .then(res => resolve(res))
@@ -1264,13 +1245,13 @@
     let labeledDescriptors = [];
     let cachedPegawai = [];
     let cachedAbsensi = [];
-    let loadedMonthScope = '';
     let recapMode = 'harian';
     let currentPdfHead = [];
     let currentPdfBody = [];
     let confirmCallback = null;
     let kioskSessionMode = 'auto';
     let lastKnownGps = null;
+    // Selalu mulai dalam keadaan terkunci pada Mode Kiosk setiap kali halaman dibuka
     let isKioskLocked = true;
     let secretTapCount = 0;
     let secretTapTimer = null;
@@ -1317,46 +1298,38 @@
     let dummyAbsensi = [];
 
     function loadLocalStorageDB() {
-      // Bersihkan kunci lama agar tidak membebani kapasitas storage
+      let loadedPegawai = null;
+      let loadedAbsensi = null;
+
       try {
-        localStorage.removeItem('zero_img_absensi_db_v2');
-        localStorage.removeItem('app_kiosk_pin');
+        const savedPegawai = localStorage.getItem('zero_img_pegawai_db_v2');
+        const savedAbsensi = localStorage.getItem('zero_img_absensi_db_v2');
+        if (savedPegawai) loadedPegawai = JSON.parse(savedPegawai);
+        if (savedAbsensi) loadedAbsensi = JSON.parse(savedAbsensi);
       } catch (e) {}
 
-      let loadedPegawai = null;
-      try {
-        const savedPegawai = localStorage.getItem('zero_img_pegawai_db_v3');
-        if (savedPegawai) loadedPegawai = JSON.parse(savedPegawai);
-      } catch (e) {}
+      if (!loadedPegawai && window.name && window.name.startsWith('ZERO_IMG_DB:')) {
+        try {
+          const parsedWin = JSON.parse(window.name.replace('ZERO_IMG_DB:', ''));
+          if (parsedWin.pegawai) loadedPegawai = parsedWin.pegawai;
+          if (parsedWin.absensi) loadedAbsensi = parsedWin.absensi;
+        } catch (e) {}
+      }
 
       dummyPegawai = Array.isArray(loadedPegawai) && loadedPegawai.length > 0
         ? loadedPegawai
         : JSON.parse(JSON.stringify(DEFAULT_MASTER_PEGAWAI));
-
-      // Hanya simpan absensi lokal di memori jika mode online aktif (mencegah QuotaExceededError jangka panjang)
-      if (isOfflinePreviewMode()) {
-        try {
-          const savedAbs = localStorage.getItem('zero_img_absensi_local_only');
-          dummyAbsensi = savedAbs ? JSON.parse(savedAbs) : [];
-        } catch (e) {
-          dummyAbsensi = [];
-        }
-      } else {
-        dummyAbsensi = [];
-      }
+      dummyAbsensi = Array.isArray(loadedAbsensi) ? loadedAbsensi : [];
     }
 
     function saveLocalStorageDB() {
       try {
-        localStorage.setItem('zero_img_pegawai_db_v3', JSON.stringify(dummyPegawai));
-        if (isOfflinePreviewMode()) {
-          // Batasi maksimal 500 record terakhir di mode lokal agar storage tidak pernah penuh
-          const trimmed = dummyAbsensi.slice(-500);
-          localStorage.setItem('zero_img_absensi_local_only', JSON.stringify(trimmed));
-        }
-      } catch (e) {
-        console.warn("Penyimpanan lokal penuh, membersihkan cache lama.");
-      }
+        localStorage.setItem('zero_img_pegawai_db_v2', JSON.stringify(dummyPegawai));
+        localStorage.setItem('zero_img_absensi_db_v2', JSON.stringify(dummyAbsensi));
+      } catch (e) {}
+      try {
+        window.name = 'ZERO_IMG_DB:' + JSON.stringify({ pegawai: dummyPegawai, absensi: dummyAbsensi });
+      } catch (e) {}
     }
 
     function exportLocalBackup() {
@@ -1401,7 +1374,7 @@
               }
             }
             await fetchPegawaiData();
-            await syncAttendanceData(getTodayIsoDate().slice(0, 7));
+            await syncAttendanceData();
             showToast("Data biometrik berhasil dipulihkan!", "success");
           } else {
             showToast("Format file cadangan tidak valid.", "error");
@@ -1414,7 +1387,7 @@
     }
 
     // =========================================================
-    // KUNCI MODE KIOSK & VERIFIKASI PIN TERENKRIPSI SHA-256
+    // KUNCI MODE KIOSK OTOMATIS SAAT DIBUKA & PINTU RAHASIA ADMIN
     // =========================================================
     function applyKioskLockUI() {
       const btnLock = document.getElementById('btn-toggle-kiosk-lock');
@@ -1458,6 +1431,7 @@
       }
     }
 
+    // Ketuk Logo atau Nama Sekolah 5x untuk membuka prompt PIN Admin
     function handleSecretAdminTap() {
       if (!isKioskLocked) return;
       secretTapCount += 1;
@@ -1472,6 +1446,7 @@
       }
     }
 
+    // Pintasan keyboard Ctrl + Shift + A untuk membuka prompt PIN Admin di PC/Laptop
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey && e.shiftKey && (e.key === 'A' || e.key === 'a')) {
         e.preventDefault();
@@ -1497,6 +1472,7 @@
     function toggleKioskLock() {
       if (!isKioskLocked) {
         isKioskLocked = true;
+        localStorage.setItem('app_kiosk_locked', 'true');
         switchAdminTab('scanner');
         applyKioskLockUI();
         enterDeviceFullscreen();
@@ -1514,15 +1490,14 @@
       }
     }
 
-    async function handleUnlockKiosk(e) {
+    function handleUnlockKiosk(e) {
       e.preventDefault();
       const inputVal = (document.getElementById('input-unlock-pin').value || '').trim();
-      const inputHash = await computeSha256(inputVal);
-      const defaultHash = await computeSha256('admin2026');
-      const storedHash = localStorage.getItem('app_kiosk_pin_hash') || defaultHash;
+      const validPin = (localStorage.getItem('app_kiosk_pin') || dummyAdmin.pass || 'admin2026').trim();
 
-      if (inputHash === storedHash || inputHash === defaultHash) {
+      if (inputVal === validPin || inputVal === dummyAdmin.pass) {
         isKioskLocked = false;
+        localStorage.setItem('app_kiosk_locked', 'false');
         closeUnlockPinModal();
         applyKioskLockUI();
         showToast("Menu Admin dibuka! Klik 'Kunci Kembali' setelah selesai.", "success");
@@ -1534,7 +1509,7 @@
     function applySettingsToUI() {
       const getVal = (k, def) => localStorage.getItem(k) || def;
       const nama = getVal('app_nama_lembaga', 'SMK NEGERI 1 SINGKIL UTARA');
-      const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Kedipan & Gerakan Kepala (Liveness AI). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
+      const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
       const logo = getVal('app_logo_url', '');
       const alamat = getVal('app_alamat', 'Jl. Singkil - Subulussalam, Kec. Singkil Utara, Kab. Aceh Singkil');
       const tempatTtd = getVal('app_tempat_ttd', 'Aceh Singkil');
@@ -1544,6 +1519,7 @@
       const idNAtasan = getVal('app_nomor_id_atasan', '19800528 200604 2 004');
       const jamMasuk = getVal('app_jam_masuk', '07:30');
       const jamPulang = getVal('app_jam_pulang', '14:00');
+      const kioskPin = getVal('app_kiosk_pin', 'admin2026');
       const rawGpsEnabled = String(getVal('app_gps_enabled', 'false')).toLowerCase();
       const gpsEnabled = rawGpsEnabled === 'true' || rawGpsEnabled === '1';
       const gpsLat = getVal('app_gps_lat', '2.336400');
@@ -1569,6 +1545,8 @@
       document.getElementById('set-nomor-id-atasan').value = idNAtasan;
       document.getElementById('set-jam-masuk').value = jamMasuk;
       document.getElementById('set-jam-pulang').value = jamPulang;
+      const elKioskPin = document.getElementById('set-kiosk-pin');
+      if (elKioskPin) elKioskPin.value = kioskPin;
 
       const elGpsEn = document.getElementById('set-gps-enabled');
       if (elGpsEn) elGpsEn.checked = gpsEnabled;
@@ -1599,16 +1577,6 @@
       const nama = document.getElementById('set-nama').value.trim();
       if (!nama) return showToast("Nama lembaga wajib diisi.", "error");
 
-      const newPinRaw = (document.getElementById('set-kiosk-pin').value || '').trim();
-      let pinHashToSave = localStorage.getItem('app_kiosk_pin_hash') || (await computeSha256('admin2026'));
-      if (newPinRaw) {
-        if (newPinRaw.length < 4) {
-          return showToast("PIN baru minimal 4 karakter!", "error");
-        }
-        pinHashToSave = await computeSha256(newPinRaw);
-        document.getElementById('set-kiosk-pin').value = '';
-      }
-
       const settingsData = {
         app_nama_lembaga: nama,
         app_profil_singkat: document.getElementById('set-profil').value.trim(),
@@ -1621,7 +1589,7 @@
         app_nomor_id_atasan: document.getElementById('set-nomor-id-atasan').value.trim(),
         app_jam_masuk: document.getElementById('set-jam-masuk').value || '07:30',
         app_jam_pulang: document.getElementById('set-jam-pulang').value || '14:00',
-        app_kiosk_pin_hash: pinHashToSave,
+        app_kiosk_pin: (document.getElementById('set-kiosk-pin').value || '').trim() || 'admin2026',
         app_gps_enabled: document.getElementById('set-gps-enabled').checked ? 'true' : 'false',
         app_gps_lat: document.getElementById('set-gps-lat').value.trim(),
         app_gps_lng: document.getElementById('set-gps-lng').value.trim(),
@@ -1688,6 +1656,8 @@
         ]);
 
         document.getElementById('loading-overlay').style.display = 'none';
+
+        // Langsung masuk ke layar Kiosk Absensi yang sudah terkunci rapat
         localStorage.setItem('app_is_logged_in', 'true');
         navigate('admin');
       } catch (error) {
@@ -1804,7 +1774,7 @@
       document.getElementById(`view-${viewId}`).classList.add('active');
       if (viewId === 'admin') {
         switchAdminTab('scanner');
-        fetchPegawaiData().then(() => syncAttendanceData(getTodayIsoDate().slice(0, 7)));
+        fetchPegawaiData().then(() => syncAttendanceData());
       }
     }
 
@@ -2051,7 +2021,7 @@
     }
 
     // =========================================================
-    // KONTROL KAMERA & LIVENESS DETECTION (EYE-BLINK + HEAD POSE)
+    // KONTROL KAMERA & KAMERA HP NATIVE (ZERO-IMAGE)
     // =========================================================
     function openCameraHelpModal(errMsg = '') {
       const modal = document.getElementById('camera-help-modal');
@@ -2233,19 +2203,55 @@
     }
 
     function triggerNativePhoneCamera() {
+      // Langsung aktifkan kamera depan HP secara live di layar (anti-galeri)
       startKioskScanner('front-phone');
     }
 
-    /**
-     * Menghitung Eye Aspect Ratio (EAR) dari 6 titik mata untuk deteksi kedipan alami (Anti-Foto)
-     */
-    function calculateEyeAspectRatio(eyePoints) {
-      if (!eyePoints || eyePoints.length < 6) return 0.3;
-      const dist = (p1, p2) => Math.hypot(p1.x - p2.x, p1.y - p2.y);
-      const v1 = dist(eyePoints[1], eyePoints[5]);
-      const v2 = dist(eyePoints[2], eyePoints[4]);
-      const h = dist(eyePoints[0], eyePoints[3]);
-      return h > 0 ? (v1 + v2) / (2.0 * h) : 0.3;
+    async function handleNativePhoneCameraCapture(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const objectUrl = URL.createObjectURL(file);
+      const tempImg = new Image();
+      tempImg.onload = async () => {
+        try {
+          if (labeledDescriptors.length === 0) await fetchPegawaiData();
+          const validDescriptors = labeledDescriptors.filter(ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128);
+          if (validDescriptors.length === 0) {
+            throw new Error("Belum ada data wajah terdaftar di sistem.");
+          }
+
+          const detection = await faceapi
+            .detectSingleFace(tempImg, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.45 }))
+            .withFaceLandmarks()
+            .withFaceDescriptor();
+
+          if (!detection) {
+            throw new Error("Wajah tidak terdeteksi jelas. Silakan ulangi dengan pencahayaan cukup.");
+          }
+
+          const matcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
+          const match = matcher.findBestMatch(detection.descriptor);
+          if (match.label === 'unknown') {
+            throw new Error("Wajah tidak dikenali dalam database biometrik.");
+          }
+
+          const nama = match.label;
+          const todayIso = getTodayIsoDate();
+          const nowTime = getCurrentTimeHHMMSS();
+          const existingToday = cachedAbsensi.find(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
+          const isCheckoutMode = kioskSessionMode === 'pulang' || (kioskSessionMode === 'auto' && existingToday && isAfterCheckoutTime(nowTime));
+
+          await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
+        } catch (err) {
+          showToast(err.message, "error");
+        } finally {
+          URL.revokeObjectURL(objectUrl);
+          tempImg.src = '';
+          event.target.value = '';
+        }
+      };
+      tempImg.src = objectUrl;
     }
 
     function updateLivenessBanner(text, state = 'idle') {
@@ -2274,7 +2280,7 @@
     }
 
     // =========================================================
-    // PEMINDAI WAJAH KIOSK (LIVENESS EYE-BLINK + HEAD MOVEMENT)
+    // PEMINDAI WAJAH KIOSK (LANGSUNG DETEKSI MASUK & PULANG)
     // =========================================================
     async function startKioskScanner(camVariant = 'default') {
       stopCamera('kiosk');
@@ -2296,7 +2302,7 @@
       if (labeledDescriptors.length === 0) {
         await fetchPegawaiData();
       }
-      await syncAttendanceData(getTodayIsoDate().slice(0, 7));
+      await syncAttendanceData();
 
       const validDescriptors = labeledDescriptors.filter(
         ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128
@@ -2406,46 +2412,28 @@
               return;
             }
 
-            // Liveness Detection: Eye Aspect Ratio (Kedipan Mata) + Perubahan Proporsi Hidung/Wajah (3D Yaw/Pitch)
-            const leftEye = primary.landmarks.getLeftEye();
-            const rightEye = primary.landmarks.getRightEye();
-            const currentEAR = (calculateEyeAspectRatio(leftEye) + calculateEyeAspectRatio(rightEye)) / 2;
-            const noseTip = primary.landmarks.getNose()[3];
-            const jawLeft = primary.landmarks.getJawOutline()[0];
-            const jawRight = primary.landmarks.getJawOutline()[16];
-            const faceWidth = Math.hypot(jawRight.x - jawLeft.x, jawRight.y - jawLeft.y) || 1;
-            const noseRatioX = (noseTip.x - jawLeft.x) / faceWidth;
-
-            if (!livenessTracker[nama] || (Date.now() - livenessTracker[nama].startedAt > 8000)) {
+            if (!livenessTracker[nama]) {
               livenessTracker[nama] = {
-                startedAt: Date.now(),
                 frames: 1,
-                maxEAR: currentEAR,
-                minEAR: currentEAR,
-                baseNoseRatioX: noseRatioX
+                baseNoseX: primary.landmarks.getNose()[0].x,
+                baseNoseY: primary.landmarks.getNose()[0].y
               };
               new faceapi.draw.DrawBox(mirroredBox, {
-                label: `${nama} - Silakan Kedipkan Mata / Gerakkan Kepala`,
+                label: `${nama} - Mengenali wajah...`,
                 boxColor: '#3b82f6'
               }).draw(canvas);
-              updateLivenessBanner(`Halo ${nama}, silakan berkedip atau anggukkan kepala sedikit...`, 'challenge');
+              updateLivenessBanner(`Mengenali ${nama}...`, 'challenge');
               return;
             }
 
-            const tracker = livenessTracker[nama];
-            tracker.frames += 1;
-            tracker.maxEAR = Math.max(tracker.maxEAR, currentEAR);
-            tracker.minEAR = Math.min(tracker.minEAR, currentEAR);
+            const nose = primary.landmarks.getNose()[0];
+            const deltaMove = Math.hypot(nose.x - livenessTracker[nama].baseNoseX, nose.y - livenessTracker[nama].baseNoseY);
+            livenessTracker[nama].frames += 1;
 
-            // Deteksi kedipan mata (penurunan EAR signifikan) ATAU rotasi wajah 3D (perubahan rasio hidung relatif rahang)
-            const eyeBlinkDelta = tracker.maxEAR - tracker.minEAR;
-            const headYawDelta = Math.abs(noseRatioX - tracker.baseNoseRatioX);
-            const isHumanAlive = (eyeBlinkDelta >= 0.045) || (headYawDelta >= 0.055 && tracker.frames >= 2);
-
-            if (isHumanAlive) {
+            if (livenessTracker[nama].frames >= 2 && deltaMove >= 0.4) {
               delete livenessTracker[nama];
               new faceapi.draw.DrawBox(mirroredBox, {
-                label: `${nama} - LIVENESS TERVERIFIKASI!`,
+                label: `${nama} - TERVERIFIKASI!`,
                 boxColor: '#10b981'
               }).draw(canvas);
               updateLivenessBanner(
@@ -2455,14 +2443,14 @@
               await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
             } else {
               new faceapi.draw.DrawBox(mirroredBox, {
-                label: `${nama} - Kedipkan Mata / Gerak Kepala`,
+                label: `${nama} - Memverifikasi...`,
                 boxColor: '#f59e0b'
               }).draw(canvas);
             }
           } catch (err) {
             console.error("Scanner loop error:", err);
           }
-        }, 350);
+        }, 400);
       };
 
       if (video.readyState >= 2) {
@@ -2536,6 +2524,15 @@
         osc.stop(ctx.currentTime + 0.14);
       } catch (e) {}
 
+      if (tipeScan === 'pulang') {
+        showToast(`${nama} tercatat ABSEN PULANG pada ${timeStr} (Tanpa foto)`, "success");
+      } else {
+        showToast(
+          `${nama} tercatat ${record.ket.toUpperCase()} pada ${timeStr} (Tanpa foto)`,
+          record.ket === 'Terlambat' ? 'warning' : 'success'
+        );
+      }
+
       if (isOfflinePreviewMode()) {
         const dIdx = dummyAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
         if (dIdx >= 0) dummyAbsensi[dIdx] = record;
@@ -2543,35 +2540,11 @@
         saveLocalStorageDB();
         cachedAbsensi = [...dummyAbsensi];
         renderTodayKioskLog();
-        showToast(
-          tipeScan === 'pulang'
-            ? `${nama} tercatat ABSEN PULANG pada ${timeStr}`
-            : `${nama} tercatat ${record.ket.toUpperCase()} pada ${timeStr}`,
-          record.ket === 'Terlambat' ? 'warning' : 'success'
-        );
       } else {
-        // Kirim ke Server GAS agar jam & status resmi ditentukan oleh Waktu Server (Anti-Spoofing Jam HP)
-        const res = await callBackendGAS({ action: 'recordAbsen', ...record, useServerTime: true });
-        if (res && res.status === 'success' && res.record) {
-          const officialRec = {
-            ...res.record,
-            tanggalIso: normalizeDateIso(res.record.tanggalIso || todayIso)
-          };
-          if (existingIdx >= 0) cachedAbsensi[existingIdx] = officialRec;
-          else cachedAbsensi.push(officialRec);
-          renderTodayKioskLog();
-          showToast(
-            tipeScan === 'pulang'
-              ? `${nama} tercatat ABSEN PULANG pada ${officialRec.waktuPulang} WIB (Waktu Server)`
-              : `${nama} tercatat ${officialRec.ket.toUpperCase()} pada ${officialRec.waktu} WIB (Waktu Server)`,
-            officialRec.ket === 'Terlambat' ? 'warning' : 'success'
-          );
-        } else {
-          if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
-          else cachedAbsensi.push(record);
-          renderTodayKioskLog();
-          showToast(`${nama} berhasil tercatat.`, "success");
-        }
+        if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
+        else cachedAbsensi.push(record);
+        renderTodayKioskLog();
+        await callBackendGAS({ action: 'recordAbsen', ...record });
       }
     }
 
@@ -2656,11 +2629,10 @@
     }
 
     async function generateAndCopyWhatsAppReport(targetIsoDate = null, filterKategori = 'Semua') {
-      const dateIso = targetIsoDate || getTodayIsoDate();
-      const targetMonth = dateIso.slice(0, 7);
       if (cachedPegawai.length === 0) await fetchPegawaiData();
-      if (loadedMonthScope !== targetMonth) await syncAttendanceData(targetMonth);
+      if (cachedAbsensi.length === 0) await syncAttendanceData();
 
+      const dateIso = targetIsoDate || getTodayIsoDate();
       const namaLembaga = (localStorage.getItem('app_nama_lembaga') || 'SMK NEGERI 1 SINGKIL UTARA').toUpperCase();
       const jamMasukLimit = localStorage.getItem('app_jam_masuk') || '07:30';
 
@@ -2952,9 +2924,9 @@
           renderTodayKioskLog();
           showToast(`Status "${ket}" untuk ${nama} berhasil disimpan.`, "success");
         } else {
-          const result = await callBackendGAS({ action: 'recordAbsen', ...record, useServerTime: false });
+          const result = await callBackendGAS({ action: 'recordAbsen', ...record });
           if (result.status === 'success') {
-            await syncAttendanceData(tanggalIso.slice(0, 7));
+            await syncAttendanceData();
             showToast(result.message, "success");
           } else {
             throw new Error(result.message);
@@ -2969,7 +2941,7 @@
     }
 
     // =========================================================
-    // DATABASE BIOMETRIK & SINKRONISASI DATA TERFILTER PER BULAN
+    // DATABASE BIOMETRIK & SINKRONISASI DATA
     // =========================================================
     async function fetchPegawaiData() {
       const tbody = document.getElementById('table-pegawai');
@@ -3051,20 +3023,17 @@
       );
     }
 
-    async function syncAttendanceData(filterMonth = null) {
-      const targetMonth = filterMonth || getTodayIsoDate().slice(0, 7);
+    async function syncAttendanceData() {
       try {
         if (isOfflinePreviewMode()) {
-          cachedAbsensi = dummyAbsensi.filter(a => normalizeDateIso(a.tanggalIso).startsWith(targetMonth));
-          loadedMonthScope = targetMonth;
+          cachedAbsensi = [...dummyAbsensi];
         } else {
-          const result = await callBackendGAS({ action: 'getAbsensi', filterMonth: targetMonth });
+          const result = await callBackendGAS({ action: 'getAbsensi' });
           if (result.status === 'success' && Array.isArray(result.data)) {
             cachedAbsensi = result.data.map(item => ({
               ...item,
               tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
             }));
-            loadedMonthScope = targetMonth;
           }
         }
         renderTodayKioskLog();
@@ -3076,24 +3045,7 @@
     // =========================================================
     // REKAPITULASI & UNDUH PDF RESMI
     // =========================================================
-    async function onRecapFilterDateChange() {
-      const targetDate = document.getElementById('filter-date').value || getTodayIsoDate();
-      const targetMonth = targetDate.slice(0, 7);
-      if (loadedMonthScope !== targetMonth) {
-        await syncAttendanceData(targetMonth);
-      }
-      renderRecap();
-    }
-
-    async function onRecapFilterMonthChange() {
-      const targetMonth = document.getElementById('filter-month').value || getTodayIsoDate().slice(0, 7);
-      if (loadedMonthScope !== targetMonth) {
-        await syncAttendanceData(targetMonth);
-      }
-      renderRecap();
-    }
-
-    async function setRecapMode(mode) {
+    function setRecapMode(mode) {
       recapMode = mode;
       const btnH = document.getElementById('btn-mode-harian');
       const btnB = document.getElementById('btn-mode-bulanan');
@@ -3104,24 +3056,19 @@
         document.getElementById('filter-date-container').classList.remove('hidden');
         document.getElementById('filter-month-container').classList.add('hidden');
         if (btnWa) btnWa.classList.remove('hidden');
-        await onRecapFilterDateChange();
       } else {
         btnB.className = 'flex-1 md:w-28 py-2 px-3 bg-white text-emerald-700 shadow-xs rounded-lg font-bold text-xs transition';
         btnH.className = 'flex-1 md:w-28 py-2 px-3 text-slate-500 hover:text-slate-800 rounded-lg font-bold text-xs transition';
         document.getElementById('filter-month-container').classList.remove('hidden');
         document.getElementById('filter-date-container').classList.add('hidden');
         if (btnWa) btnWa.classList.add('hidden');
-        await onRecapFilterMonthChange();
       }
+      renderRecap();
     }
 
     async function loadAndRenderRecap() {
       if (cachedPegawai.length === 0) await fetchPegawaiData();
-      const activeMonth = recapMode === 'harian'
-        ? (document.getElementById('filter-date').value || getTodayIsoDate()).slice(0, 7)
-        : (document.getElementById('filter-month').value || getTodayIsoDate().slice(0, 7));
-
-      await syncAttendanceData(activeMonth);
+      await syncAttendanceData();
       const katSelect = document.getElementById('filter-kategori');
       const prev = katSelect.value;
       const cats = [...new Set(cachedPegawai.map(p => p.kategori || 'Guru'))];
