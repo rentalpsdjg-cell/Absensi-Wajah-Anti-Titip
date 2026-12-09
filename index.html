@@ -1164,13 +1164,37 @@
 
   <script>
     /**
-     * DETEKSI OTOMATIS GOOGLE APPS SCRIPT (GAS) & MODE HYBRID ANTI-BLOKIR KAMERA
+     * DETEKSI OTOMATIS GOOGLE APPS SCRIPT (GAS) - 100% CLOUD DRIVE & SPREADSHEET (NO LOCALSTORAGE)
      */
     const IS_GAS_NATIVE = (typeof google !== 'undefined' && google.script && google.script.run);
     const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbxEaUdx30py8fA0WrvwSVhnnCOPWUJW-he_4C8NX-5ofT9Z_bk_M3Wc3hXELd8Bsg93/exec";
 
+    // Memori sementara (RAM) selama sesi berjalan — 0 Byte disimpan di localStorage browser
+    let runtimeGasUrl = DEFAULT_GAS_URL;
+    let runtimeSettings = {
+      app_nama_lembaga: 'SMK NEGERI 1 SINGKIL UTARA',
+      app_profil_singkat: 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.',
+      app_logo_url: '',
+      app_alamat: 'Jl. Singkil - Subulussalam, Kec. Singkil Utara, Kab. Aceh Singkil',
+      app_tempat_ttd: 'Aceh Singkil',
+      app_jenis_atasan: 'Kepala Sekolah',
+      app_nama_atasan: 'Sakinah, S.Pt',
+      app_jenis_id_atasan: 'NIP',
+      app_nomor_id_atasan: '19800528 200604 2 004',
+      app_jam_masuk: '07:30',
+      app_jam_pulang: '14:00',
+      app_kiosk_pin: 'admin2026',
+      app_gps_enabled: 'false',
+      app_gps_lat: '2.336400',
+      app_gps_lng: '97.812500',
+      app_gps_radius: '100'
+    };
+
+    // Bersihkan sisa penyimpanan lokal browser jika pernah ada sebelumnya
+    try { localStorage.clear(); } catch (e) {}
+
     function getActiveGasUrl() {
-      return (localStorage.getItem('custom_gas_webapp_url') || DEFAULT_GAS_URL || "").trim();
+      return (runtimeGasUrl || DEFAULT_GAS_URL || "").trim();
     }
 
     function isOfflinePreviewMode() {
@@ -1200,29 +1224,23 @@
       if (val && !val.startsWith('https://script.google.com/')) {
         return showToast("URL harus diawali dengan https://script.google.com/...", "error");
       }
-      if (val) {
-        localStorage.setItem('custom_gas_webapp_url', val);
-      } else {
-        localStorage.removeItem('custom_gas_webapp_url');
-      }
+      runtimeGasUrl = val || DEFAULT_GAS_URL;
       closeGasConfigModal();
       updateConnectionBadgeUI();
 
-      if (val) {
+      if (getActiveGasUrl()) {
         showToast("Menguji koneksi ke Google Apps Script...", "info");
         try {
           const pingRes = await callBackendGAS({ action: 'ping' });
           if (pingRes && pingRes.status === 'success') {
-            showToast("Berhasil terhubung ke Google Drive & Spreadsheet!", "success");
+            showToast("Terhubung langsung ke Google Drive & Spreadsheet (100% Cloud)!", "success");
             await loadSettings();
             await fetchPegawaiData();
             await syncAttendanceData();
           }
         } catch (err) {
-          showToast("URL tersimpan, namun gagal terhubung: " + err.message, "warning");
+          showToast("Gagal terhubung ke server GAS: " + err.message, "warning");
         }
-      } else {
-        showToast("Beralih ke penyimpanan lokal browser.", "info");
       }
     }
 
@@ -1232,13 +1250,13 @@
       if (!connBadge) return;
 
       if (IS_GAS_NATIVE) {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">Terhubung Google Drive & Spreadsheet (Native GAS)</span>`;
+        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">100% Cloud Google Drive & Spreadsheet (Native GAS)</span>`;
         if (previewHint) previewHint.classList.add('hidden');
       } else if (getActiveGasUrl()) {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">Terhubung Server GAS & Kamera Bebas Blokir ✓</span>`;
+        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0"></span><span class="truncate">100% Cloud Google Drive & Spreadsheet (Tanpa LocalStorage) ✓</span>`;
         if (previewHint) previewHint.classList.add('hidden');
       } else {
-        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500 inline-block shrink-0"></span><span class="truncate">Mode Lokal (Klik "Server GAS" untuk sinkron Drive)</span>`;
+        connBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-500 inline-block shrink-0"></span><span class="truncate">Server GAS Belum Terhubung</span>`;
         if (previewHint) previewHint.classList.remove('hidden');
       }
     }
@@ -1261,12 +1279,12 @@
             .then(res => resolve(res))
             .catch(err => reject(err));
         } else {
-          reject(new Error("Mode Lokal"));
+          reject(new Error("URL Server Google Apps Script belum diatur."));
         }
       });
     }
 
-    // State Global
+    // State Global (Murni di RAM)
     let currentStream = null;
     let lastCameraMode = 'kiosk';
     let selectedCameraDeviceId = '';
@@ -1284,7 +1302,7 @@
     let isKioskLocked = true;
     let secretTapCount = 0;
     let secretTapTimer = null;
-    let isCommentatorVoiceEnabled = localStorage.getItem('app_voice_enabled') !== 'false';
+    let isCommentatorVoiceEnabled = true;
     let preferredIndonesianVoice = null;
 
     const cooldownMap = {};
@@ -1444,7 +1462,6 @@
 
     function toggleCommentatorVoice() {
       isCommentatorVoiceEnabled = !isCommentatorVoiceEnabled;
-      localStorage.setItem('app_voice_enabled', isCommentatorVoiceEnabled ? 'true' : 'false');
       updateVoiceButtonUI();
       if (isCommentatorVoiceEnabled) {
         unlockAudioAndSpeechEngine();
@@ -1459,7 +1476,6 @@
     function testCommentatorVoice() {
       if (!isCommentatorVoiceEnabled) {
         isCommentatorVoiceEnabled = true;
-        localStorage.setItem('app_voice_enabled', 'true');
         updateVoiceButtonUI();
       }
       unlockAudioAndSpeechEngine();
@@ -1467,78 +1483,7 @@
       announceCommentatorVoice("Dodi Kurniawan", "masuk", "Hadir");
     }
 
-    const DEFAULT_MASTER_PEGAWAI = [
-      { id: 'BIO-01', identitas: '198005282006042004', nama: 'Sakinah, S.Pt', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-02', identitas: '197708042005042001', nama: 'Marlaita, S.P.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-03', identitas: '196908121995121001', nama: 'Sadri Ondang Jaya, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-04', identitas: '197104042005042001', nama: 'Rina Gemasih, S.P.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-05', identitas: '197207132006042004', nama: 'Ismayani, S.P., M.Eng.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-06', identitas: '198305112009042005', nama: 'Asnimar, S.Pd.I.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-07', identitas: '198111242009042005', nama: 'Badriyani, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-08', identitas: '197607212009041002', nama: 'Agung Iryanto, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-09', identitas: '197804032009041003', nama: 'Mashuri, S.P.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-10', identitas: '197506012010031001', nama: 'Dasril Koto, S.P., M.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-11', identitas: '197611202010031001', nama: 'Budi Novianto, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-12', identitas: '198206012010032001', nama: 'Nirma Yuningsih, S.Si.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-13', identitas: '198707172011032001', nama: 'Herlina, S.P.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-14', identitas: '198511152014061001', nama: 'Muslim, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-15', identitas: '198507092014061003', nama: 'Amiruddin, S.P.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-16', identitas: '198111102014061005', nama: 'Sukron, S.S.T.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-17', identitas: '197608212014061002', nama: 'Rizal Wahyudi, S.P.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-18', identitas: '197103062014061001', nama: 'Abdullah Sani, S.T., S.Pd.I.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-19', identitas: '197807162014061003', nama: 'Erwinsyah Putra, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-20', identitas: '199210062019031007', nama: 'Ahmad Padhil Syahputra, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-21', identitas: '198701272022212004', nama: 'Anika Satria, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-22', identitas: '199804182022212003', nama: 'Lesi Afriani, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-23', identitas: '199309262022211004', nama: 'Dodi Kurniawan Triono, S.Kom.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-24', identitas: '199205042022211004', nama: 'Haidi, S.S.T.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-25', identitas: '199509232022212011', nama: 'Darmita, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-26', identitas: '199705152023212026', nama: 'Ulfiani, S.T.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-27', identitas: '198811032023212025', nama: 'Azhari Fitri, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-28', identitas: '198707012023212039', nama: 'Juliani, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-29', identitas: '198608102023212031', nama: 'Resi Andriani, S.Pd.', kategori: 'Guru', descriptor: '[]' },
-      { id: 'BIO-30', identitas: '198810212024211011', nama: 'Anggi Arisandi', kategori: 'Tenaga Kependidikan', descriptor: '[]' },
-      { id: 'BIO-31', identitas: '198401012024211021', nama: 'Khalidin', kategori: 'Tenaga Kependidikan', descriptor: '[]' }
-    ];
-
     let dummyAdmin = { user: "admin", pass: "admin2026" };
-    let dummyPegawai = [];
-    let dummyAbsensi = [];
-
-    function loadLocalStorageDB() {
-      let loadedPegawai = null;
-      let loadedAbsensi = null;
-
-      try {
-        const savedPegawai = localStorage.getItem('zero_img_pegawai_db_v2');
-        const savedAbsensi = localStorage.getItem('zero_img_absensi_db_v2');
-        if (savedPegawai) loadedPegawai = JSON.parse(savedPegawai);
-        if (savedAbsensi) loadedAbsensi = JSON.parse(savedAbsensi);
-      } catch (e) {}
-
-      if (!loadedPegawai && window.name && window.name.startsWith('ZERO_IMG_DB:')) {
-        try {
-          const parsedWin = JSON.parse(window.name.replace('ZERO_IMG_DB:', ''));
-          if (parsedWin.pegawai) loadedPegawai = parsedWin.pegawai;
-          if (parsedWin.absensi) loadedAbsensi = parsedWin.absensi;
-        } catch (e) {}
-      }
-
-      dummyPegawai = Array.isArray(loadedPegawai) && loadedPegawai.length > 0
-        ? loadedPegawai
-        : JSON.parse(JSON.stringify(DEFAULT_MASTER_PEGAWAI));
-      dummyAbsensi = Array.isArray(loadedAbsensi) ? loadedAbsensi : [];
-    }
-
-    function saveLocalStorageDB() {
-      try {
-        localStorage.setItem('zero_img_pegawai_db_v2', JSON.stringify(dummyPegawai));
-        localStorage.setItem('zero_img_absensi_db_v2', JSON.stringify(dummyAbsensi));
-      } catch (e) {}
-      try {
-        window.name = 'ZERO_IMG_DB:' + JSON.stringify({ pegawai: dummyPegawai, absensi: dummyAbsensi });
-      } catch (e) {}
-    }
 
     function exportLocalBackup() {
       const dataStr = JSON.stringify({
@@ -1564,31 +1509,26 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.pegawai)) {
-            if (isOfflinePreviewMode()) {
-              dummyPegawai = parsed.pegawai;
-              if (Array.isArray(parsed.absensi)) dummyAbsensi = parsed.absensi;
-              saveLocalStorageDB();
-            } else {
-              for (const p of parsed.pegawai) {
-                if (p.descriptor && p.descriptor !== '[]') {
-                  await callBackendGAS({
-                    action: 'registerFace',
-                    nama: p.nama,
-                    identitas: p.identitas,
-                    kategori: p.kategori,
-                    descriptor: p.descriptor
-                  });
-                }
+            showToast("Mengunggah data cadangan ke Google Drive & Spreadsheet...", "info");
+            for (const p of parsed.pegawai) {
+              if (p.descriptor && p.descriptor !== '[]') {
+                await callBackendGAS({
+                  action: 'registerFace',
+                  nama: p.nama,
+                  identitas: p.identitas,
+                  kategori: p.kategori,
+                  descriptor: p.descriptor
+                });
               }
             }
             await fetchPegawaiData();
             await syncAttendanceData();
-            showToast("Data biometrik berhasil dipulihkan!", "success");
+            showToast("Data biometrik berhasil dipulihkan ke Google Drive & Spreadsheet!", "success");
           } else {
             showToast("Format file cadangan tidak valid.", "error");
           }
         } catch (err) {
-          showToast("Gagal membaca file JSON.", "error");
+          showToast("Gagal memulihkan data ke server: " + err.message, "error");
         }
       };
       reader.readAsText(file);
@@ -1678,7 +1618,6 @@
     function toggleKioskLock() {
       if (!isKioskLocked) {
         isKioskLocked = true;
-        localStorage.setItem('app_kiosk_locked', 'true');
         switchAdminTab('scanner');
         applyKioskLockUI();
         enterDeviceFullscreen();
@@ -1699,11 +1638,10 @@
     function handleUnlockKiosk(e) {
       e.preventDefault();
       const inputVal = (document.getElementById('input-unlock-pin').value || '').trim();
-      const validPin = (localStorage.getItem('app_kiosk_pin') || dummyAdmin.pass || 'admin2026').trim();
+      const validPin = (runtimeSettings.app_kiosk_pin || dummyAdmin.pass || 'admin2026').trim();
 
       if (inputVal === validPin || inputVal === dummyAdmin.pass) {
         isKioskLocked = false;
-        localStorage.setItem('app_kiosk_locked', 'false');
         closeUnlockPinModal();
         applyKioskLockUI();
         showToast("Menu Admin dibuka! Klik 'Kunci Kembali' setelah selesai.", "success");
@@ -1713,7 +1651,7 @@
     }
 
     function applySettingsToUI() {
-      const getVal = (k, def) => localStorage.getItem(k) || def;
+      const getVal = (k, def) => (runtimeSettings[k] !== undefined && runtimeSettings[k] !== '') ? runtimeSettings[k] : def;
       const nama = getVal('app_nama_lembaga', 'SMK NEGERI 1 SINGKIL UTARA');
       const profil = getVal('app_profil_singkat', 'Sistem Presensi Biometrik Anti-Titip dengan Validasi Gerakan Mikro Wajah (Liveness Detection). Gambar kamera hanya diproses sesaat di memori dan tidak pernah disimpan.');
       const logo = getVal('app_logo_url', '');
@@ -1810,28 +1748,24 @@
         }
       }
 
-      Object.entries(settingsData).forEach(([k, v]) => localStorage.setItem(k, v));
+      runtimeSettings = { ...runtimeSettings, ...settingsData };
       applySettingsToUI();
 
-      if (isOfflinePreviewMode()) {
-        showToast("Pengaturan disimpan di perangkat lokal.", "success");
-      } else {
-        const btn = document.getElementById('btn-save-settings');
-        btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
-        try {
-          const result = await callBackendGAS({ action: 'saveSettings', data: settingsData });
-          if (result.status === 'success') {
-            showToast("Pengaturan berhasil disimpan ke Google Spreadsheet!", "success");
-          } else {
-            throw new Error(result.message);
-          }
-        } catch (err) {
-          showToast("Gagal menyimpan: " + err.message, "error");
-        } finally {
-          btn.disabled = false;
-          btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan';
+      const btn = document.getElementById('btn-save-settings');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Spreadsheet...';
+      try {
+        const result = await callBackendGAS({ action: 'saveSettings', data: settingsData });
+        if (result.status === 'success') {
+          showToast("Pengaturan berhasil disimpan langsung ke Google Spreadsheet!", "success");
+        } else {
+          throw new Error(result.message);
         }
+      } catch (err) {
+        showToast("Gagal menyimpan ke Google Spreadsheet: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan';
       }
     }
 
@@ -1839,7 +1773,6 @@
     // INISIALISASI MODEL FACE-API (LANGSUNG BUKA KIOSK TERKUNCI)
     // =========================================================
     window.onload = async () => {
-      loadLocalStorageDB();
       initSpeechVoices();
       updateVoiceButtonUI();
       isKioskLocked = true;
@@ -1865,7 +1798,6 @@
 
         document.getElementById('loading-overlay').style.display = 'none';
 
-        localStorage.setItem('app_is_logged_in', 'true');
         navigate('admin');
       } catch (error) {
         console.error(error);
@@ -1879,16 +1811,14 @@
     // =========================================================
     async function loadSettings() {
       applySettingsToUI();
-      if (!isOfflinePreviewMode()) {
-        try {
-          const result = await callBackendGAS({ action: 'getSettings' });
-          if (result.status === 'success' && result.data) {
-            Object.entries(result.data).forEach(([k, v]) => localStorage.setItem(k, v));
-            applySettingsToUI();
-          }
-        } catch (err) {
-          console.error("Gagal memuat pengaturan dari server:", err);
+      try {
+        const result = await callBackendGAS({ action: 'getSettings' });
+        if (result.status === 'success' && result.data) {
+          runtimeSettings = { ...runtimeSettings, ...result.data };
+          applySettingsToUI();
         }
+      } catch (err) {
+        console.error("Gagal memuat pengaturan dari Google Spreadsheet:", err);
       }
     }
 
@@ -1923,7 +1853,7 @@
     }
 
     function evaluateArrivalStatus(timeStr) {
-      const batas = localStorage.getItem('app_jam_masuk') || '07:30';
+      const batas = runtimeSettings.app_jam_masuk || '07:30';
       const [bH, bM] = batas.split(':').map(Number);
       const parts = timeStr.split(':').map(Number);
       const curMinutes = (parts[0] || 0) * 60 + (parts[1] || 0);
@@ -1932,7 +1862,7 @@
     }
 
     function isAfterCheckoutTime(timeStr) {
-      const mulaiPulang = localStorage.getItem('app_jam_pulang') || '14:00';
+      const mulaiPulang = runtimeSettings.app_jam_pulang || '14:00';
       const [pH, pM] = mulaiPulang.split(':').map(Number);
       const parts = timeStr.split(':').map(Number);
       const curMinutes = (parts[0] || 0) * 60 + (parts[1] || 0);
@@ -1978,7 +1908,8 @@
       stopCamera('reg');
       stopCamera('kiosk');
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
-      document.getElementById(`view-${viewId}`).classList.add('active');
+      const targetView = document.getElementById(`view-${viewId}`);
+      if (targetView) targetView.classList.add('active');
       if (viewId === 'admin') {
         switchAdminTab('scanner');
         fetchPegawaiData().then(() => syncAttendanceData());
@@ -2079,10 +2010,10 @@
     }
 
     function getGpsConfig() {
-      const enabled = String(localStorage.getItem('app_gps_enabled') || 'false').toLowerCase() === 'true';
-      const lat = parseFloat(localStorage.getItem('app_gps_lat') || '2.336400');
-      const lng = parseFloat(localStorage.getItem('app_gps_lng') || '97.812500');
-      const radius = parseFloat(localStorage.getItem('app_gps_radius') || '100') || 100;
+      const enabled = String(runtimeSettings.app_gps_enabled || 'false').toLowerCase() === 'true';
+      const lat = parseFloat(runtimeSettings.app_gps_lat || '2.336400');
+      const lng = parseFloat(runtimeSettings.app_gps_lng || '97.812500');
+      const radius = parseFloat(runtimeSettings.app_gps_radius || '100') || 100;
       return { enabled, lat, lng, radius };
     }
 
@@ -2193,23 +2124,12 @@
       btn.textContent = "Memverifikasi...";
 
       try {
-        if (isOfflinePreviewMode()) {
-          if (user === dummyAdmin.user && pass === dummyAdmin.pass) {
-            localStorage.setItem('app_is_logged_in', 'true');
-            showToast("Berhasil masuk ke sistem.", "success");
-            navigate('admin');
-          } else {
-            showToast("Username atau Password salah!", "error");
-          }
+        const result = await callBackendGAS({ action: 'loginAdmin', user, pass });
+        if (result.status === 'success') {
+          showToast("Berhasil masuk ke sistem.", "success");
+          navigate('admin');
         } else {
-          const result = await callBackendGAS({ action: 'loginAdmin', user, pass });
-          if (result.status === 'success') {
-            localStorage.setItem('app_is_logged_in', 'true');
-            showToast("Berhasil masuk ke sistem.", "success");
-            navigate('admin');
-          } else {
-            throw new Error(result.message);
-          }
+          throw new Error(result.message);
         }
       } catch (err) {
         showToast(err.message, "error");
@@ -2220,7 +2140,6 @@
     }
 
     function logout() {
-      localStorage.removeItem('app_is_logged_in');
       stopCamera('kiosk');
       stopCamera('reg');
       navigate('landing');
@@ -2490,7 +2409,6 @@
     // PEMINDAI WAJAH KIOSK (LANGSUNG DETEKSI MASUK & PULANG)
     // =========================================================
     async function startKioskScanner(camVariant = 'default') {
-      // Buka kunci audio & suara komentator pada interaksi klik pengguna
       unlockAudioAndSpeechEngine();
       stopCamera('kiosk');
 
@@ -2608,7 +2526,7 @@
                 label: `${nama} - Sudah Absen${infoPulang}`,
                 boxColor: '#10b981'
               }).draw(canvas);
-              updateLivenessBanner(`Hore! ${nama} sudah tercatat hadir hari ini.`, 'verified');
+              updateLivenessBanner(`${nama} sudah tercatat hadir hari ini.`, 'verified');
               return;
             }
 
@@ -2617,7 +2535,7 @@
                 label: `${nama} - Sudah Absen Pulang (${existingToday.waktuPulang})`,
                 boxColor: '#10b981'
               }).draw(canvas);
-              updateLivenessBanner(`Hore! ${nama} sudah absen masuk & pulang hari ini.`, 'verified');
+              updateLivenessBanner(`${nama} sudah mencatat absen masuk & pulang hari ini.`, 'verified');
               return;
             }
 
@@ -2723,30 +2641,26 @@
         };
       }
 
-      // Bunyikan Suara Komentator + Efek Fanfare Kemenangan!
+      // Bunyikan Suara Komentator + Fanfare Kemenangan saat berhasil absen masuk maupun pulang
       announceCommentatorVoice(nama, tipeScan, record.ket);
 
       if (tipeScan === 'pulang') {
-        showToast(`HORE! ${nama} telah ABSEN PULANG pada ${timeStr}`, "success");
+        showToast(`Hore! ${nama} telah ABSEN PULANG pada ${timeStr}`, "success");
       } else {
         showToast(
-          `HORE! ${nama} telah ABSEN MASUK (${record.ket}) pada ${timeStr}`,
+          `Hore! ${nama} telah ABSEN MASUK (${record.ket}) pada ${timeStr}`,
           record.ket === 'Terlambat' ? 'warning' : 'success'
         );
       }
 
-      if (isOfflinePreviewMode()) {
-        const dIdx = dummyAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
-        if (dIdx >= 0) dummyAbsensi[dIdx] = record;
-        else dummyAbsensi.push(record);
-        saveLocalStorageDB();
-        cachedAbsensi = [...dummyAbsensi];
-        renderTodayKioskLog();
-      } else {
-        if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
-        else cachedAbsensi.push(record);
-        renderTodayKioskLog();
+      if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
+      else cachedAbsensi.push(record);
+      renderTodayKioskLog();
+
+      try {
         await callBackendGAS({ action: 'recordAbsen', ...record });
+      } catch (err) {
+        showToast("Gagal mengirim absen ke Google Spreadsheet: " + err.message, "error");
       }
     }
 
@@ -2835,8 +2749,8 @@
       if (cachedAbsensi.length === 0) await syncAttendanceData();
 
       const dateIso = targetIsoDate || getTodayIsoDate();
-      const namaLembaga = (localStorage.getItem('app_nama_lembaga') || 'SMK NEGERI 1 SINGKIL UTARA').toUpperCase();
-      const jamMasukLimit = localStorage.getItem('app_jam_masuk') || '07:30';
+      const namaLembaga = (runtimeSettings.app_nama_lembaga || 'SMK NEGERI 1 SINGKIL UTARA').toUpperCase();
+      const jamMasukLimit = runtimeSettings.app_jam_masuk || '07:30';
 
       const [y, m, d] = dateIso.split('-').map(Number);
       const dateObj = new Date(y, m - 1, d);
@@ -2969,7 +2883,7 @@
     }
 
     // =========================================================
-    // REGISTRASI BIOMETRIK WAJAH (TANPA MENYIMPAN GAMBAR)
+    // REGISTRASI BIOMETRIK WAJAH (100% KE GOOGLE DRIVE & SPREADSHEET)
     // =========================================================
     function populateRegisterPresetDropdown() {
       const select = document.getElementById('reg-preset-select');
@@ -3009,7 +2923,7 @@
 
       const btn = document.getElementById('btn-rekam');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengekstrak Vektor Biometrik...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Mengekstrak Vektor & Mengunggah ke Drive...';
 
       try {
         const detections = await faceapi
@@ -3027,24 +2941,12 @@
 
         const descriptorJson = JSON.stringify(Array.from(primaryFace.descriptor));
 
-        if (isOfflinePreviewMode()) {
-          const existingIdx = dummyPegawai.findIndex(p => p.identitas === identitas || p.nama.toLowerCase() === nama.toLowerCase());
-          if (existingIdx >= 0) {
-            dummyPegawai[existingIdx] = { ...dummyPegawai[existingIdx], identitas, nama, kategori, descriptor: descriptorJson };
-          } else {
-            dummyPegawai.push({ id: 'BIO-' + Date.now(), identitas, nama, kategori, descriptor: descriptorJson });
-          }
-          saveLocalStorageDB();
-          showToast(`Vektor wajah ${nama} tersimpan (tanpa menyimpan gambar).`, "success");
+        const result = await callBackendGAS({ action: 'registerFace', nama, identitas, kategori, descriptor: descriptorJson });
+        if (result.status === 'success') {
+          showToast(result.message || `Vektor wajah ${nama} tersimpan ke Google Drive & Spreadsheet!`, "success");
           resetRegForm();
         } else {
-          const result = await callBackendGAS({ action: 'registerFace', nama, identitas, kategori, descriptor: descriptorJson });
-          if (result.status === 'success') {
-            showToast(result.message, "success");
-            resetRegForm();
-          } else {
-            throw new Error(result.message);
-          }
+          throw new Error(result.message);
         }
       } catch (err) {
         showToast(err.message, "error");
@@ -3102,7 +3004,7 @@
       const person = cachedPegawai.find(p => p.nama === nama) || { identitas: '-', kategori: 'Guru' };
       const btn = document.getElementById('btn-submit-manual');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...';
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan ke Spreadsheet...';
 
       const waktu = (ket === 'Hadir' || ket === 'Terlambat') ? getCurrentTimeHHMMSS() : '-';
       const record = {
@@ -3117,22 +3019,12 @@
       };
 
       try {
-        if (isOfflinePreviewMode()) {
-          const idx = dummyAbsensi.findIndex(a => a.tanggalIso === tanggalIso && a.nama.toLowerCase() === nama.toLowerCase());
-          if (idx >= 0) dummyAbsensi[idx] = record;
-          else dummyAbsensi.push(record);
-          saveLocalStorageDB();
-          cachedAbsensi = [...dummyAbsensi];
-          renderTodayKioskLog();
-          showToast(`Status "${ket}" untuk ${nama} berhasil disimpan.`, "success");
+        const result = await callBackendGAS({ action: 'recordAbsen', ...record });
+        if (result.status === 'success') {
+          await syncAttendanceData();
+          showToast(result.message || `Status "${ket}" untuk ${nama} tersimpan ke Google Spreadsheet.`, "success");
         } else {
-          const result = await callBackendGAS({ action: 'recordAbsen', ...record });
-          if (result.status === 'success') {
-            await syncAttendanceData();
-            showToast(result.message, "success");
-          } else {
-            throw new Error(result.message);
-          }
+          throw new Error(result.message);
         }
       } catch (err) {
         showToast(err.message, "error");
@@ -3143,16 +3035,14 @@
     }
 
     // =========================================================
-    // DATABASE BIOMETRIK & SINKRONISASI DATA
+    // DATABASE BIOMETRIK & SINKRONISASI DATA (100% CLOUD GAS)
     // =========================================================
     async function fetchPegawaiData() {
       const tbody = document.getElementById('table-pegawai');
       try {
-        if (isOfflinePreviewMode()) {
-          cachedPegawai = [...dummyPegawai];
-        } else {
-          const result = await callBackendGAS({ action: 'getPegawai' });
-          if (result.status === 'success') cachedPegawai = result.data;
+        const result = await callBackendGAS({ action: 'getPegawai' });
+        if (result.status === 'success' && Array.isArray(result.data)) {
+          cachedPegawai = result.data;
         }
 
         labeledDescriptors = [];
@@ -3170,7 +3060,7 @@
 
         if (tbody) {
           if (cachedPegawai.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data terdaftar.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-slate-400">Belum ada data terdaftar di Google Drive & Spreadsheet.</td></tr>';
           } else {
             tbody.innerHTML = cachedPegawai.map(p => {
               let hasBio = false;
@@ -3180,7 +3070,7 @@
               } catch (e) {}
 
               const bioBadge = hasBio
-                ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Vektor 128D Aktif</span>'
+                ? '<span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold"><i class="fa-solid fa-check-circle mr-1"></i> Vektor 128D (Cloud Drive)</span>'
                 : '<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 text-xs font-semibold">Belum Rekam Wajah</span>';
 
               return `
@@ -3200,26 +3090,25 @@
           }
         }
       } catch (err) {
-        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-red-500">Gagal memuat data biometrik.</td></tr>';
+        if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="p-6 text-center text-red-500">Gagal memuat data dari Google Drive & Spreadsheet.</td></tr>';
       }
     }
 
     function hapusPegawai(id, nama) {
       openConfirmModal(
         "Hapus Data Biometrik",
-        `Yakin ingin menghapus data biometrik milik ${nama}?`,
+        `Yakin ingin menghapus data biometrik milik ${nama} dari Google Drive & Spreadsheet?`,
         async () => {
-          if (isOfflinePreviewMode()) {
-            dummyPegawai = dummyPegawai.filter(p => p.id !== id);
-            saveLocalStorageDB();
-            showToast("Data berhasil dihapus.", "success");
-            fetchPegawaiData();
-          } else {
+          try {
             const result = await callBackendGAS({ action: 'deletePegawai', id });
             if (result.status === 'success') {
-              showToast("Data berhasil dihapus.", "success");
+              showToast("Data berhasil dihapus dari Google Drive & Spreadsheet.", "success");
               fetchPegawaiData();
+            } else {
+              throw new Error(result.message);
             }
+          } catch (err) {
+            showToast("Gagal menghapus data: " + err.message, "error");
           }
         }
       );
@@ -3227,20 +3116,16 @@
 
     async function syncAttendanceData() {
       try {
-        if (isOfflinePreviewMode()) {
-          cachedAbsensi = [...dummyAbsensi];
-        } else {
-          const result = await callBackendGAS({ action: 'getAbsensi' });
-          if (result.status === 'success' && Array.isArray(result.data)) {
-            cachedAbsensi = result.data.map(item => ({
-              ...item,
-              tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
-            }));
-          }
+        const result = await callBackendGAS({ action: 'getAbsensi' });
+        if (result.status === 'success' && Array.isArray(result.data)) {
+          cachedAbsensi = result.data.map(item => ({
+            ...item,
+            tanggalIso: normalizeDateIso(item.tanggalIso || item.tanggal)
+          }));
         }
         renderTodayKioskLog();
       } catch (err) {
-        console.error(err);
+        console.error("Gagal sinkronisasi absensi dari Spreadsheet:", err);
       }
     }
 
@@ -3411,13 +3296,13 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('p', 'mm', 'a4');
 
-      const nLembaga = localStorage.getItem('app_nama_lembaga') || 'SMK NEGERI 1 SINGKIL UTARA';
-      const alamat = localStorage.getItem('app_alamat') || '';
-      const tempatTtd = localStorage.getItem('app_tempat_ttd') || 'Aceh Singkil';
-      const jAtasan = localStorage.getItem('app_jenis_atasan') || 'Kepala Sekolah';
-      const nAtasan = localStorage.getItem('app_nama_atasan') || 'Sakinah, S.Pt';
-      const idTAtasan = localStorage.getItem('app_jenis_id_atasan') || 'NIP';
-      const idNAtasan = localStorage.getItem('app_nomor_id_atasan') || '19800528 200604 2 004';
+      const nLembaga = runtimeSettings.app_nama_lembaga || 'SMK NEGERI 1 SINGKIL UTARA';
+      const alamat = runtimeSettings.app_alamat || '';
+      const tempatTtd = runtimeSettings.app_tempat_ttd || 'Aceh Singkil';
+      const jAtasan = runtimeSettings.app_jenis_atasan || 'Kepala Sekolah';
+      const nAtasan = runtimeSettings.app_nama_atasan || 'Sakinah, S.Pt';
+      const idTAtasan = runtimeSettings.app_jenis_id_atasan || 'NIP';
+      const idNAtasan = runtimeSettings.app_nomor_id_atasan || '19800528 200604 2 004';
 
       doc.setFontSize(14);
       doc.setFont("helvetica", "bold");
