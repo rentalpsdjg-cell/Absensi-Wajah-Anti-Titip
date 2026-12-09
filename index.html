@@ -1499,26 +1499,26 @@
         try {
           const parsed = JSON.parse(e.target.result);
           if (Array.isArray(parsed.pegawai)) {
-            showToast("Mengunggah data biometrik ke Google Drive & Spreadsheet...", "info");
-            for (const p of parsed.pegawai) {
-              if (p.descriptor && p.descriptor !== '[]') {
-                await callBackendGAS({
-                  action: 'registerFace',
-                  nama: p.nama,
-                  identitas: p.identitas,
-                  kategori: p.kategori,
-                  descriptor: p.descriptor
-                });
-              }
+            showToast(`Memulihkan ${parsed.pegawai.length} data guru ke Google Drive & Spreadsheet...`, "info");
+            const res = await callBackendGAS({
+              action: 'batchRestore',
+              pegawai: parsed.pegawai,
+              absensi: Array.isArray(parsed.absensi) ? parsed.absensi : []
+            });
+            if (res && res.status === 'success') {
+              await fetchPegawaiData();
+              await syncAttendanceData();
+              showToast(res.message || "Seluruh data biometrik berhasil dipulihkan ke Google Drive!", "success");
+            } else {
+              throw new Error((res && res.message) || "Gagal memulihkan data ke server.");
             }
-            await fetchPegawaiData();
-            await syncAttendanceData();
-            showToast("Data biometrik berhasil dipulihkan ke Google Drive!", "success");
           } else {
             showToast("Format file cadangan tidak valid.", "error");
           }
         } catch (err) {
           showToast("Gagal memulihkan file: " + err.message, "error");
+        } finally {
+          event.target.value = '';
         }
       };
       reader.readAsText(file);
