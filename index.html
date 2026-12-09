@@ -138,16 +138,6 @@
   </script>
 
   <div id="app-container">
-    <!-- Input Tersembunyi untuk Native Kamera Depan HP (Tanpa Opsi Galeri) -->
-    <input
-      type="file"
-      id="native-phone-camera-input"
-      accept="image/*"
-      capture="user"
-      class="hidden"
-      onchange="handleNativePhoneCameraCapture(event)"
-    />
-
     <!-- Loading Screen Awal -->
     <div id="loading-overlay" class="fixed inset-0 bg-white/95 backdrop-blur-md z-[99999] flex flex-col items-center justify-center p-6 text-center">
       <div class="w-14 h-14 border-4 border-slate-200 border-t-emerald-600 rounded-full animate-spin mb-4"></div>
@@ -582,7 +572,7 @@
 
                   <!-- Tombol Aksi Kamera: Mulai Scanner, Kamera HP (Native), Hentikan -->
                   <div class="mt-4 flex flex-wrap sm:flex-nowrap gap-2.5 w-full max-w-[540px]">
-                    <button type="button" onclick="startKioskScanner()" class="flex-1 py-3 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
+                    <button type="button" onclick="startKioskScanner('default')" class="flex-1 py-3 px-3.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-play"></i> Mulai Scanner
                     </button>
                     <button type="button" id="btn-native-phone-cam" onclick="triggerNativePhoneCamera()" class="flex-1 py-3 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-2 transition">
@@ -592,6 +582,16 @@
                       <i class="fa-solid fa-stop"></i> Hentikan
                     </button>
                   </div>
+
+                  <!-- Input Cadangan Tersembunyi (Hanya jika dibuka dari dalam iframe GAS yang memblokir WebRTC) -->
+                  <input
+                    type="file"
+                    id="native-phone-camera-input"
+                    accept="image/*;capture=camera"
+                    capture="user"
+                    class="hidden"
+                    onchange="handleNativePhoneCameraCapture(event)"
+                  />
 
                   <p class="text-[11px] text-slate-500 mt-3 text-center max-w-[540px]">
                     <i class="fa-solid fa-lock text-emerald-600 mr-1"></i>
@@ -1655,20 +1655,41 @@
       }
     }
 
-    async function acquireMediaStreamWithFallback() {
+    async function acquireMediaStreamWithFallback(preferMobileFront = false) {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("Browser tidak mendukung API kamera (HTTPS diperlukan).");
+      }
+
+      // Jika pengguna menekan tombol "Kamera HP", otomatis cari deviceId kamera depan (front/user) terlebih dahulu
+      if (preferMobileFront && navigator.mediaDevices.enumerateDevices) {
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoInputs = devices.filter(d => d.kind === 'videoinput');
+          const frontCam = videoInputs.find(d => /front|user|depan|selfie|facing front/i.test(d.label));
+          if (frontCam && frontCam.deviceId) {
+            selectedCameraDeviceId = frontCam.deviceId;
+            const selectEl = document.getElementById('camera-device-select');
+            if (selectEl) selectEl.value = frontCam.deviceId;
+          }
+        } catch (e) {}
       }
 
       const constraintsList = [];
       if (selectedCameraDeviceId) {
         constraintsList.push({ video: { deviceId: { exact: selectedCameraDeviceId } }, audio: false });
       }
-      constraintsList.push(
-        { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
-        { video: { facingMode: "user" }, audio: false },
-        { video: true, audio: false }
-      );
+      if (preferMobileFront) {
+        constraintsList.push(
+          { video: { facingMode: { exact: "user" } }, audio: false },
+          { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false }
+        );
+      } else {
+        constraintsList.push(
+          { video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false },
+          { video: { facingMode: "user" }, audio: false },
+          { video: true, audio: false }
+        );
+      }
 
       let lastErr = null;
       for (const constraints of constraintsList) {
@@ -1685,8 +1706,10 @@
       throw lastErr || new Error("Gagal mengakses perangkat kamera.");
     }
 
-    async function startCamera(mode) {
+    async function startCamera(mode, options = {}) {
       lastCameraMode = mode;
+      const preferMobileFront = Boolean(options.preferMobileFront);
+      const suppressModal = Boolean(options.suppressModal);
       const video = document.getElementById(mode === 'reg' ? 'video-reg' : 'video-kiosk');
 
       if (currentStream) {
@@ -1695,7 +1718,7 @@
       }
 
       try {
-        currentStream = await acquireMediaStreamWithFallback();
+        currentStream = await acquireMediaStreamWithFallback(preferMobileFront);
         video.setAttribute('playsinline', '');
         video.setAttribute('autoplay', '');
         video.muted = true;
@@ -1715,7 +1738,9 @@
           document.getElementById('camera-placeholder').classList.add('hidden');
           document.getElementById('scanner-beam').classList.remove('hidden');
           const st = document.getElementById('kiosk-status');
-          st.innerHTML = '<i class="fa-solid fa-video"></i> Kamera Aktif';
+          st.innerHTML = preferMobileFront
+            ? '<i class="fa-solid fa-mobile-screen-button"></i> Kamera Depan HP Aktif'
+            : '<i class="fa-solid fa-video"></i> Kamera Aktif';
           st.className = 'px-3.5 py-1.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-bold border border-emerald-200 flex items-center gap-1.5';
         }
         return true;
@@ -1724,20 +1749,22 @@
         const errName = err.name || 'Error';
         const errMsg = err.message || String(err);
 
-        let userMsg = "Izin kamera ditolak atau perangkat kamera tidak tersedia.";
-        if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
-          userMsg = "Akses kamera diblokir browser/iframe. Klik 'Kamera HP' atau 'Kamera Diblokir? Klik Solusi'.";
-        } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
-          userMsg = "Perangkat kamera (webcam) tidak ditemukan pada perangkat ini.";
-        } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
-          userMsg = "Kamera sedang digunakan aplikasi lain (Zoom/Meet/Kamera Windows).";
-        }
+        if (!suppressModal) {
+          let userMsg = "Izin kamera ditolak atau perangkat kamera tidak tersedia.";
+          if (errName === 'NotAllowedError' || errName === 'PermissionDeniedError') {
+            userMsg = "Akses kamera diblokir browser/iframe. Klik 'Kamera Diblokir? Klik Solusi'.";
+          } else if (errName === 'NotFoundError' || errName === 'DevicesNotFoundError') {
+            userMsg = "Perangkat kamera depan tidak ditemukan pada HP ini.";
+          } else if (errName === 'NotReadableError' || errName === 'TrackStartError') {
+            userMsg = "Kamera sedang digunakan aplikasi lain.";
+          }
 
-        showToast(userMsg, "error");
-        if (mode === 'reg') {
-          document.getElementById('reg-status').innerHTML = `<i class='fa-solid fa-triangle-exclamation text-red-600 mr-1'></i> ${userMsg}`;
+          showToast(userMsg, "error");
+          if (mode === 'reg') {
+            document.getElementById('reg-status').innerHTML = `<i class='fa-solid fa-triangle-exclamation text-red-600 mr-1'></i> ${userMsg}`;
+          }
+          openCameraHelpModal(`${errName}: ${errMsg}`);
         }
-        openCameraHelpModal(`${errName}: ${errMsg}`);
         return false;
       }
     }
@@ -1795,33 +1822,25 @@
     }
 
     // =========================================================
-    // FITUR KAMERA DEPAN BAWAAN HP (ZERO-IMAGE NATIVE CAPTURE)
+    // FITUR KAMERA DEPAN HP LANGSUNG (ANTI-GALERI ANDROID)
     // =========================================================
     async function triggerNativePhoneCamera() {
-      stopCamera('kiosk');
+      // Hentikan stream lama & paksa beralih ke kamera depan HP secara langsung (Live Stream tanpa buka File Picker / Galeri)
+      selectedCameraDeviceId = '';
+      showToast("Mengaktifkan kamera depan HP secara langsung (Anti-Galeri)...", "info");
 
-      if (labeledDescriptors.length === 0) {
-        await fetchPegawaiData();
-      }
-      await syncAttendanceData();
-
-      const validDescriptors = labeledDescriptors.filter(
-        ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128
-      );
-
-      if (validDescriptors.length === 0) {
-        const noBioAlert = document.getElementById('no-bio-alert');
-        if (noBioAlert) noBioAlert.classList.remove('hidden');
-        showToast("Belum ada wajah terdaftar di database! Silakan registrasi wajah terlebih dahulu.", "warning");
+      const liveSuccess = await startKioskScanner('mobile_front', true);
+      if (liveSuccess) {
         return;
       }
 
+      // Fallback darurat hanya jika halaman masih dibungkus iframe GAS yang memblokir WebRTC
       const nativeInput = document.getElementById('native-phone-camera-input');
       if (!nativeInput) return;
 
-      // Reset value agar bisa dipakai berulang kali
+      showToast("Iframe memblokir live camera, membuka mode jepret cepat...", "warning");
       nativeInput.value = '';
-      nativeInput.setAttribute('accept', 'image/*');
+      nativeInput.setAttribute('accept', 'image/*;capture=camera');
       nativeInput.setAttribute('capture', 'user');
       nativeInput.click();
     }
@@ -1941,9 +1960,11 @@
     // =========================================================
     // PEMINDAI WAJAH KIOSK (LANGSUNG DETEKSI MASUK & PULANG)
     // =========================================================
-    async function startKioskScanner() {
+    async function startKioskScanner(sourceMode = 'default', suppressModal = false) {
       stopCamera('kiosk');
-      showToast("Menyiapkan sensor biometrik wajah...", "info");
+      if (sourceMode !== 'mobile_front') {
+        showToast("Menyiapkan sensor biometrik wajah...", "info");
+      }
 
       if (labeledDescriptors.length === 0) {
         await fetchPegawaiData();
@@ -1963,8 +1984,11 @@
         faceMatcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
       }
 
-      const camStarted = await startCamera('kiosk');
-      if (!camStarted) return;
+      const camStarted = await startCamera('kiosk', {
+        preferMobileFront: sourceMode === 'mobile_front',
+        suppressModal: suppressModal
+      });
+      if (!camStarted) return false;
 
       const video = document.getElementById('video-kiosk');
       const canvas = document.getElementById('canvas-kiosk');
@@ -2105,6 +2129,7 @@
       } else {
         video.onloadeddata = initDetectionLoop;
       }
+      return true;
     }
 
     // =========================================================
