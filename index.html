@@ -666,6 +666,10 @@
                     <button onclick="startKioskScanner()" class="flex-1 py-3 px-4 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-solid fa-play"></i> Mulai Scanner
                     </button>
+                    <label for="native-camera-fallback-input" title="Gunakan Kamera Bawaan HP jika Live Stream diblokir APK" class="px-3.5 py-3 bg-blue-600 hover:bg-blue-500 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md flex items-center justify-center gap-1.5 cursor-pointer transition">
+                      <i class="fa-solid fa-camera-retro"></i> <span>Kamera HP</span>
+                      <input id="native-camera-fallback-input" type="file" accept="image/*" capture="user" onchange="handleNativeCameraCapture(event)" class="hidden" />
+                    </label>
                     <button id="btn-open-tab-baru" type="button" onclick="openStandaloneKioskTab()" title="Buka Layar Penuh HP / APK WebView di Tab Baru" class="px-4 py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-xl font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition">
                       <i class="fa-regular fa-square"></i> Tab Baru
                     </button>
@@ -1948,7 +1952,13 @@
     // =========================================================
     async function startKioskScanner() {
       stopCamera('kiosk');
-      showToast("Menyiapkan sensor biometrik wajah...", "info");
+
+      // PENTING: Panggil startCamera('kiosk') LANGSUNG di event klik pertama
+      // agar tidak kehilangan "User Gesture Token" pada Android WebView / Safari / Chrome HP
+      const camStarted = await startCamera('kiosk');
+      if (!camStarted) return;
+
+      showToast("Kamera aktif! Menyiapkan sensor biometrik wajah...", "info");
 
       if (labeledDescriptors.length === 0) {
         await fetchPegawaiData();
@@ -1967,9 +1977,6 @@
         if (noBioAlert) noBioAlert.classList.add('hidden');
         faceMatcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
       }
-
-      const camStarted = await startCamera('kiosk');
-      if (!camStarted) return;
 
       const video = document.getElementById('video-kiosk');
       const canvas = document.getElementById('canvas-kiosk');
@@ -2112,83 +2119,83 @@
       }
     }
 
-    // Pencatatan Absensi Masuk & Pulang Tanpa Menyimpan Gambar
-    async function recordBiometricAttendance(nama, tipeScan = 'masuk') {
-      const now = Date.now();
-      const coolKey = `${nama}_${tipeScan}`;
-      if (cooldownMap[coolKey] && (now - cooldownMap[coolKey] < 6000)) return;
-      cooldownMap[coolKey] = now;
+    // Jalur Cadangan Kamera Bawaan HP (Untuk WebView APK yang memblokir WebRTC getUserMedia)
+    async function handleNativeCameraCapture(event) {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = '';
+      if (!file) return;
 
-      const todayIso = getTodayIsoDate();
-      const timeStr = getCurrentTimeHHMMSS();
-      const person = cachedPegawai.find(p => p.nama.toLowerCase() === nama.toLowerCase()) || { identitas: '-', kategori: 'Guru' };
-      const existingIdx = cachedAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
+      showToast("Memproses wajah dari kamera HP (Zero-Image)...", "info");
+      updateLivenessBanner("Menganalisis biometrik wajah dari kamera HP...", "challenge");
 
-      let record;
-      if (tipeScan === 'pulang' && existingIdx >= 0) {
-        record = {
-          ...cachedAbsensi[existingIdx],
-          waktuPulang: timeStr,
-          tipeScan: 'pulang'
-        };
-      } else if (tipeScan === 'pulang' && existingIdx < 0) {
-        record = {
-          tanggalIso: todayIso,
-          waktu: '-',
-          waktuPulang: timeStr,
-          identitas: person.identitas || '-',
-          nama: nama,
-          kategori: person.kategori || 'Guru',
-          ket: 'Hadir',
-          metode: 'Face Biometric AI',
-          tipeScan: 'pulang'
-        };
-      } else {
-        const statusKehadiran = evaluateArrivalStatus(timeStr);
-        record = {
-          tanggalIso: todayIso,
-          waktu: timeStr,
-          waktuPulang: '-',
-          identitas: person.identitas || '-',
-          nama: nama,
-          kategori: person.kategori || 'Guru',
-          ket: statusKehadiran,
-          metode: 'Face Biometric AI',
-          tipeScan: 'masuk'
-        };
+      if (labeledDescriptors.length === 0) {
+        await fetchPegawaiData();
       }
+      await syncAttendanceData();
+
+      const validDescriptors = labeledDescriptors.filter(
+        ld => ld.descriptors.length > 0 && ld.descriptors[0].length === 128
+      );
+      if (validDescriptors.length === 0) {
+        updateLivenessBanner("Belum ada data wajah terdaftar di database!", "warning");
+        return showToast("Belum ada wajah terdaftar. Silakan registrasi dulu.", "error");
+      }
+
+      const matcher = new faceapi.FaceMatcher(validDescriptors, 0.55);
+      const imgUrl = URL.createObjectURL(file);
 
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, ctx.currentTime);
-        osc.connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.14);
-      } catch (e) {}
+        const img = new Image();
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = imgUrl;
+        });
 
-      if (tipeScan === 'pulang') {
-        showToast(`${nama} tercatat ABSEN PULANG pada ${timeStr} (Tanpa foto)`, "success");
-      } else {
-        showToast(
-          `${nama} tercatat ${record.ket.toUpperCase()} pada ${timeStr} (Tanpa foto)`,
-          record.ket === 'Terlambat' ? 'warning' : 'success'
+        const detection = await faceapi
+          .detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.4 }))
+          .withFaceLandmarks()
+          .withFaceDescriptor();
+
+        if (!detection) {
+          updateLivenessBanner("Wajah tidak terdeteksi jelas. Ulangi dengan cahaya cukup.", "warning");
+          return showToast("Wajah tidak terdeteksi. Pastikan wajah menghadap kamera.", "error");
+        }
+
+        const match = matcher.findBestMatch(detection.descriptor);
+        if (match.label === 'unknown') {
+          updateLivenessBanner("Wajah tidak dikenali / belum terdaftar.", "warning");
+          return showToast("Wajah belum terdaftar di database biometrik.", "error");
+        }
+
+        const nama = match.label;
+        const todayIso = getTodayIsoDate();
+        const nowTime = getCurrentTimeHHMMSS();
+        const existingToday = cachedAbsensi.find(
+          a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase()
         );
-      }
+        const isCheckoutMode =
+          kioskSessionMode === 'pulang' ||
+          (kioskSessionMode === 'auto' && existingToday && isAfterCheckoutTime(nowTime));
 
-      if (isOfflinePreviewMode()) {
-        const dIdx = dummyAbsensi.findIndex(a => a.tanggalIso === todayIso && a.nama.toLowerCase() === nama.toLowerCase());
-        if (dIdx >= 0) dummyAbsensi[dIdx] = record;
-        else dummyAbsensi.push(record);
-        saveLocalStorageDB();
-        cachedAbsensi = [...dummyAbsensi];
-        renderTodayKioskLog();
-      } else {
-        if (existingIdx >= 0) cachedAbsensi[existingIdx] = record;
-        else cachedAbsensi.push(record);
-        renderTodayKioskLog();
-        await callBackendGAS({ action: 'recordAbsen', ...record });
+        if (existingToday && !isCheckoutMode) {
+          updateLivenessBanner(`${nama} sudah tercatat hadir hari ini.`, "verified");
+          return showToast(`${nama} sudah tercatat absen masuk hari ini.`, "info");
+        }
+        if (existingToday && isCheckoutMode && existingToday.waktuPulang && existingToday.waktuPulang !== '-') {
+          updateLivenessBanner(`${nama} sudah tercatat absen masuk & pulang.`, "verified");
+          return showToast(`${nama} sudah absen pulang hari ini.`, "info");
+        }
+
+        updateLivenessBanner(
+          isCheckoutMode ? `Absen Pulang ${nama} berhasil!` : `Absen Masuk ${nama} berhasil!`,
+          "verified"
+        );
+        await recordBiometricAttendance(nama, isCheckoutMode ? 'pulang' : 'masuk');
+      } catch (err) {
+        showToast("Gagal memproses gambar kamera HP: " + err.message, "error");
+      } finally {
+        URL.revokeObjectURL(imgUrl);
       }
     }
 
